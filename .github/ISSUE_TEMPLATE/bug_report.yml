@@ -1,0 +1,20 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes: {value: "Please leave out private window titles, file names and clipboard content."}
+  - type: textarea
+    attributes: {label: What happened, description: Include what you expected instead.}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Steps to reproduce}
+    validations: {required: true}
+  - type: input
+    attributes: {label: PaneHarbor version}
+    validations: {required: true}
+  - type: input
+    attributes: {label: macOS version and Mac model}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Diagnostics, description: "Optional. Help and About › Copy Diagnostics."}
