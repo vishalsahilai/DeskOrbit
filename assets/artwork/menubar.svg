@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="PaneHarbor menu bar icon">
+  <mask id="m"><rect width="100" height="100" fill="#fff"/><rect x="9.5" y="23.5" width="59" height="47" rx="10" fill="#000"/></mask>
+  <rect x="38" y="14" width="48" height="38" rx="7" fill-opacity=".55" mask="url(#m)"/>
+  <rect x="14" y="28" width="50" height="38" rx="7"/>
+  <path d="M14 78C34 92 66 92 86 78" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/>
+</svg>
