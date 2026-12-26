@@ -23,7 +23,10 @@ targets:
     type: library.static
     platform: macOS
     sources: [Sources]
-    settings: {PRODUCT_BUNDLE_IDENTIFIER: com.vishalsahilai.paneharbor.core, OTHER_LDFLAGS: "-lsqlite3"}
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.vishalsahilai.paneharbor.core
+      # No Objective-C code uses this library, so no interface header or copy script is needed.
+      SWIFT_OBJC_INTERFACE_HEADER_NAME: ""
   PaneHarbor:
     type: application
     platform: macOS
