@@ -2,7 +2,7 @@
 
 | Command | Covers |
 | --- | --- |
-| `make test` | 98 unit and logic tests, plus the check that scripts delete only generated files |
+| `make test` | 99 unit and logic tests, plus the check that scripts delete only generated files |
 | `scripts/test.sh --ui` | The same, plus 4 interface tests. Needs Xcode |
 | `scripts/integration.sh` | 21 checks that control real TextEdit windows |
 | `make verify` | Checksums, both architectures, signature, linked libraries, personal paths, and launching the packaged app |

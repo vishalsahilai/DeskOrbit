@@ -65,6 +65,23 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(try Database(url: new).load(Workspace.self, kind: .workspace).count, 1)
     }
 
+    func testLegacyDatabaseIsCopiedAfterTheOldAppQuit() throws {
+        let old = temporary(), new = temporary()
+        defer { for url in [old, new] { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) } }
+        try autoreleasepool {
+            let previous = try Database(url: old)
+            previous.save(Workspace(name: "Thesis"), kind: .workspace, id: "1"); previous.flush()
+        }
+        // Other SQLite tools merge the WAL file and remove it, which leaves only the main file.
+        let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3"); tool.arguments = [old.path, "PRAGMA wal_checkpoint(TRUNCATE)"]
+        tool.standardOutput = FileHandle.nullDevice; try tool.run(); tool.waitUntilExit()
+        for suffix in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: old.path + suffix) }
+        let before = try Data(contentsOf: old)
+        XCTAssertTrue(try LegacyImport.copyDatabase(from: old, to: new))
+        XCTAssertEqual(try Database(url: new).load(Workspace.self, kind: .workspace).map(\.name), ["Thesis"])
+        XCTAssertEqual(try Data(contentsOf: old), before)
+    }
+
     func testDamagedLegacyDatabaseIsReportedAndLeavesNothingBehind() throws {
         let old = temporary(), new = temporary()
         defer { for url in [old, new] { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) } }

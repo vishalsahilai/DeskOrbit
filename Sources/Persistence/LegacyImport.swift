@@ -17,21 +17,36 @@ public enum LegacyImport {
         let files = FileManager.default
         guard !files.fileExists(atPath: new.path), files.fileExists(atPath: old.path) else { return false }
         try files.createDirectory(at: new.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        // Written under a temporary name first, so an interrupted copy is never mistaken for a finished one.
-        let staged = new.deletingLastPathComponent().appendingPathComponent("import-\(UUID().uuidString).sqlite")
-        defer { try? files.removeItem(at: staged) }
+        // Prepared in a temporary folder, so an interrupted copy is never mistaken for a finished one.
+        let work = new.deletingLastPathComponent().appendingPathComponent("import-\(UUID().uuidString)")
+        try files.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: work) }
+        let finished = work.appendingPathComponent("finished.sqlite")
+        do {
+            // Consistent even while the old app is running.
+            try export(old, to: finished, flags: SQLITE_OPEN_READONLY)
+        } catch {
+            // SQLite cannot open a cleanly closed WAL database read-only, so a private copy is opened instead.
+            let copy = work.appendingPathComponent("copy.sqlite")
+            try? files.removeItem(at: finished)
+            try files.copyItem(at: old, to: copy)
+            if files.fileExists(atPath: old.path + "-wal") { try files.copyItem(atPath: old.path + "-wal", toPath: copy.path + "-wal") }
+            try export(copy, to: finished, flags: SQLITE_OPEN_READWRITE)
+        }
+        try files.moveItem(at: finished, to: new)
+        return true
+    }
+
+    private static func export(_ source: URL, to target: URL, flags: Int32) throws {
         var handle: OpaquePointer?, statement: OpaquePointer?
         defer { sqlite3_finalize(statement); sqlite3_close_v2(handle) }
-        // VACUUM INTO gives a consistent copy even if the old app is still running.
-        guard sqlite3_open_v2(old.path, &handle, SQLITE_OPEN_READONLY, nil) == SQLITE_OK,
+        guard sqlite3_open_v2(source.path, &handle, flags, nil) == SQLITE_OK,
               sqlite3_busy_timeout(handle, 3000) == SQLITE_OK,
               sqlite3_prepare_v2(handle, "VACUUM INTO ?", -1, &statement, nil) == SQLITE_OK,
-              sqlite3_bind_text(statement, 1, staged.path, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK,
+              sqlite3_bind_text(statement, 1, target.path, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK,
               sqlite3_step(statement) == SQLITE_DONE else {
             throw DatabaseError(message: handle.map { String(cString: sqlite3_errmsg($0)) } ?? "The old data could not be opened")
         }
-        try files.moveItem(at: staged, to: new)
-        return true
     }
 
     /// Copies the old settings unless the new app already has some.

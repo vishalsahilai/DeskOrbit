@@ -4,8 +4,8 @@ Measured on 26 December 2026 with `scripts/measure.sh`.
 
 | Measure | Target | Result |
 | --- | --- | --- |
-| Idle CPU, averaged over 60 s | Below 1% | 0.07% |
-| Memory footprint, idle | Below 100 MB | 60 MB |
+| Idle CPU, averaged over 60 s | Below 1% | 0.18% |
+| Memory footprint, idle | Below 100 MB | 59 MB |
 | App size, universal | Below 50 MB | 6.6 MB |
 | Open network connections | None | None |
 

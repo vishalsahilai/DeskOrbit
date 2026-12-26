@@ -148,7 +148,7 @@ DeskOrbit has no network code, account, analytics or AI. Data stays in your Libr
 
 ## Performance
 
-Measured on an Apple M4 with macOS 27.3.1, with all features on and the window open: **0.07% CPU** when idle, averaged over 60 seconds, **60 MB** of memory, and no network connections. The app is under 7 MB. [Method and limits](docs/PERFORMANCE.md)
+Measured on an Apple M4 with macOS 27.3.1, with all features on and the window open: **0.18% CPU** when idle, averaged over 60 seconds, **59 MB** of memory, and no network connections. The app is under 7 MB. [Method and limits](docs/PERFORMANCE.md)
 
 ## Build from source
 
