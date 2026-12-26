@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Tests (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Apple Silicon, runner: macos-26, ui: --ui}
+          - {name: Intel, runner: macos-26-intel, ui: ""}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/bootstrap.sh
+      - run: scripts/test-safety.sh
+      - run: scripts/test.sh ${{ matrix.ui }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-${{ matrix.runner }}
+          path: |
+            build/test.log
+            build/Tests.xcresult
+  package:
+    name: Release build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/build.sh
+      - run: scripts/package.sh
+      - run: scripts/verify.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: packages
+          path: |
+            dist/
+            build/build.log
+  desktop:
+    name: Real windows and screenshots
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Control real windows
+        id: integration
+        run: |
+          status=0; scripts/integration.sh || status=$?
+          if [ "$status" = 2 ]; then echo "::warning::The runner did not allow Accessibility, so real windows were not tested."; exit 0; fi
+          exit $status
+      - name: Capture the interface with sample data
+        if: always()
+        run: scripts/screenshots.sh build/screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots

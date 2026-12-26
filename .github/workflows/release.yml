@@ -1,0 +1,90 @@
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish, such as v1.0.0
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+jobs:
+  validate:
+    name: Validate version
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: "${{ inputs.tag || github.ref }}"}
+      - run: scripts/release.sh --check "$TAG"
+      - name: Refuse to publish twice
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: if gh release view "$TAG" >/dev/null 2>&1; then echo "::error::$TAG is already published"; exit 1; fi
+  test:
+    name: Tests
+    needs: validate
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: "${{ inputs.tag || github.ref }}"}
+      - run: scripts/test-safety.sh
+      - run: scripts/test.sh --ui
+  publish:
+    name: Build and publish
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: "${{ inputs.tag || github.ref }}"}
+      # Without signing secrets the app is signed ad hoc. Setting the variable REQUIRE_NOTARIZATION to true
+      # turns missing secrets into an error, so a signed project cannot fall back silently.
+      - name: Prepare signing
+        env:
+          P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          IDENTITY: ${{ secrets.DEVELOPER_ID_IDENTITY }}
+          APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          REQUIRED: ${{ vars.REQUIRE_NOTARIZATION }}
+        run: |
+          set -euo pipefail
+          if [ -z "$P12" ]; then
+            if [ "$REQUIRED" = true ]; then echo "::error::Signing is required but the secrets are missing"; exit 1; fi
+            echo "No signing secrets: building an ad-hoc-signed app"; exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"; password="$(uuidgen)"
+          printf '%s' "$P12" | base64 -D > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"; security set-keychain-settings -t 3600 "$keychain"; security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db; rm "$RUNNER_TEMP/certificate.p12"
+          xcrun notarytool store-credentials paneharbor --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain"
+          echo "PANEHARBOR_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"; echo "PANEHARBOR_NOTARY_PROFILE=paneharbor" >> "$GITHUB_ENV"
+      - run: scripts/build.sh
+      - run: scripts/package.sh
+      - run: scripts/verify.sh
+      - name: Publish
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -euo pipefail
+          scripts/release.sh --notes "$TAG" > notes.md
+          gh release create "$TAG" --verify-tag --title "PaneHarbor ${TAG#v}" --notes-file notes.md dist/*.dmg dist/*.zip dist/SHA256SUMS.txt
+      - name: Verify the published files
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -euo pipefail
+          mkdir -p build/published
+          for file in "PaneHarbor-${TAG#v}-universal.dmg" "PaneHarbor-${TAG#v}-universal.zip" SHA256SUMS.txt; do
+            curl -fsSL --retry 5 -o "build/published/$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$file"
+          done
+          scripts/verify.sh build/published
