@@ -2,9 +2,9 @@
 
 1. Set `MARKETING_VERSION` and increase `CURRENT_PROJECT_VERSION` in `project.yml`, then run `make project`.
 2. Add a section for the version to `CHANGELOG.md`. It becomes the release notes.
-3. Commit, then run `scripts/release.sh`.
+3. Commit, push, and wait for CI to pass. Then run `scripts/release.sh`.
 
-The script tests, builds and verifies, then pushes the tag. GitHub Actions checks the version, runs all tests, builds, publishes the release, and downloads the published files to verify them. A failed step publishes nothing, and an existing release is never replaced. You can also push a tag such as `v1.0.1` yourself, or run the Release workflow by hand for an existing tag.
+The script tests, builds and verifies, then pushes the tag. GitHub Actions checks the version, requires a successful CI run for the same commit, repeats the unit tests, builds, publishes the release, and downloads the published files to verify them. A failed step publishes nothing, and an existing release is never replaced. You can also push a tag such as `v1.0.1` yourself, or run the Release workflow by hand for an existing tag.
 
 ## Signing
 

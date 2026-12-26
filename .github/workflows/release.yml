@@ -17,7 +17,10 @@ env:
 jobs:
   validate:
     name: Validate version
-    runs-on: macos-26
+    runs-on: macos-26-intel
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {ref: "${{ inputs.tag || github.ref }}"}
@@ -25,20 +28,27 @@ jobs:
       - name: Refuse to publish twice
         env: {GH_TOKEN: "${{ github.token }}"}
         run: if gh release view "$TAG" >/dev/null 2>&1; then echo "::error::$TAG is already published"; exit 1; fi
+      # Interface and real-window tests run in CI, so a release needs a successful CI run of this exact commit.
+      - name: Require a successful CI run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          commit="$(git rev-parse HEAD)"
+          passed="$(gh run list --workflow ci.yml --commit "$commit" --status success --limit 1 --json databaseId --jq length)"
+          if [ "$passed" != 1 ]; then echo "::error::CI has not passed for $commit"; exit 1; fi
   test:
     name: Tests
     needs: validate
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {ref: "${{ inputs.tag || github.ref }}"}
       - run: scripts/test-safety.sh
-      - run: scripts/test.sh --ui
+      - run: scripts/test.sh
   publish:
     name: Build and publish
     needs: test
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     permissions:
       contents: write
