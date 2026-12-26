@@ -4,9 +4,27 @@
 
 macOS 13 Ventura or later, on Apple Silicon or Intel.
 
+## Install with Homebrew
+
+```sh
+brew tap vishalsahilai/deskorbit https://github.com/vishalsahilai/DeskOrbit.git
+brew install --cask vishalsahilai/deskorbit/deskorbit
+```
+
+The first command is needed once. It tells Homebrew that this repository contains the cask.
+
+| Task | Command |
+| --- | --- |
+| Upgrade | `brew update && brew upgrade --cask vishalsahilai/deskorbit/deskorbit` |
+| Uninstall | `brew uninstall --cask vishalsahilai/deskorbit/deskorbit` |
+| Uninstall and delete DeskOrbit's data | `brew uninstall --zap --cask vishalsahilai/deskorbit/deskorbit` |
+| Remove the tap | `brew untap vishalsahilai/deskorbit` |
+
+macOS still asks you to approve the app the first time.
+
 ## Install by hand
 
-1. Download the DMG from the [latest release](https://github.com/vishalsahilai/DeskOrbit/releases/latest).
+1. [Download DeskOrbit.dmg](https://github.com/vishalsahilai/DeskOrbit/releases/latest/download/DeskOrbit.dmg).
 2. Open it and drag **DeskOrbit** to **Applications**.
 3. Open DeskOrbit from Applications.
 

@@ -8,7 +8,15 @@
   <img src="https://img.shields.io/badge/macOS-13%2B-6366F1" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-6366F1" alt="Universal: Apple Silicon and Intel">
 </p>
-<p align="center"><a href="https://github.com/vishalsahilai/DeskOrbit/releases/latest"><b>⬇ Download the latest release</b></a></p>
+<p align="center"><a href="https://github.com/vishalsahilai/DeskOrbit/releases/latest/download/DeskOrbit.dmg"><img src="assets/artwork/download-button.png" width="320" alt="Download for macOS"></a></p>
+<p align="center"><b>Install via Homebrew</b></p>
+
+```sh
+brew tap vishalsahilai/deskorbit https://github.com/vishalsahilai/DeskOrbit.git
+brew install --cask vishalsahilai/deskorbit/deskorbit
+```
+
+<p align="center"><sub>Free and open source · macOS 13 or later · <a href="https://github.com/vishalsahilai/DeskOrbit/releases">View all releases</a></sub></p>
 
 ![DeskOrbit: Switch tasks. Keep your place.](assets/artwork/banner.png)
 
@@ -98,17 +106,23 @@ Screenshots show the real app with fictional data.
 
 ## Install
 
-Requires macOS 13 Ventura or later, on Apple Silicon or Intel.
+| Way | Best for | Updates |
+| --- | --- | --- |
+| **[Direct download](https://github.com/vishalsahilai/DeskOrbit/releases/latest/download/DeskOrbit.dmg)** | Most people. Open the DMG and drag DeskOrbit to Applications | Download the new version |
+| **Homebrew** | People who already use [Homebrew](https://brew.sh). It installs the same DMG and checks its checksum | `brew upgrade --cask vishalsahilai/deskorbit/deskorbit` |
+| **[From source](#build-from-source)** | Developers who want to read or change the code | `git pull`, then build again |
 
-1. Download the DMG from the [latest release](https://github.com/vishalsahilai/DeskOrbit/releases/latest).
-2. Open it and drag DeskOrbit to Applications.
-3. Open DeskOrbit from Applications.
+There is also a [ZIP](https://github.com/vishalsahilai/DeskOrbit/releases/latest/download/DeskOrbit.zip) and a [checksum file](https://github.com/vishalsahilai/DeskOrbit/releases/latest/download/SHA256SUMS.txt). The Homebrew commands are at the [top of this page](#deskorbit).
 
-macOS blocks the app the first time. After trying to open it, go to **System Settings › Privacy & Security** and choose **Open Anyway**. A ZIP is also available on the release page.
+### Opening it the first time
 
-> **Signing status:** the app is signed ad hoc. It is not signed with an Apple Developer ID and not notarized, which is why that approval is needed. Apple explains it in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/mh40616/mac). Checksums are published with each release, and you can [build it yourself](docs/BUILDING.md).
+> **Signing status:** the app is signed ad hoc. It is not signed with an Apple Developer ID and not notarized, so macOS blocks it the first time, however you install it. After trying to open it, go to **System Settings › Privacy & Security** and choose **Open Anyway**. Apple explains this in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/mh40616/mac).
 
-[Checksums, updating and uninstalling](docs/INSTALLATION.md)
+### Compatibility
+
+The app is universal and built for macOS 13 and later. It has been run on macOS 26 and 27. Unit tests pass on Apple Silicon and Intel; window control has been tested on Apple Silicon only. [What has been tested](docs/TESTING.md)
+
+[Checksums, updating, uninstalling and moving from PaneHarbor](docs/INSTALLATION.md)
 
 ## First launch
 
