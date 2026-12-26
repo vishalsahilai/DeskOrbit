@@ -1,0 +1,33 @@
+# Build output
+build/
+dist/
+DerivedData/
+*.xcarchive
+*.xcresult
+*.dSYM/
+# Xcode and editor settings
+xcuserdata/
+*.xcuserstate
+.vscode/
+.idea/
+# Signing material and secrets
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.pem
+.env*
+credentials*
+# Local data
+*.sqlite
+*.sqlite-*
+*.log
+private/
+screenshots-private/
+.claude/
+CLAUDE.local.md
+# macOS
+.DS_Store
+.Trashes
