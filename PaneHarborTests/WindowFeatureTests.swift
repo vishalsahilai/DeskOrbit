@@ -198,6 +198,14 @@ final class WindowFeatureTests: XCTestCase {
         XCTAssertFalse(h.system.isMinimized(a.id)); XCTAssertEqual(h.system.frame(a.id), left); XCTAssertTrue(h.model.parking.parked.isEmpty)
     }
 
+    func testParkingUsesCurrentPosition() async throws {
+        let h = try Harness()
+        let stale = h.system.add("com.example.a", "A", left, pid: 1)
+        h.system.userMoves(stale.id, to: right)
+        await h.model.parking.park([stale]); await h.model.parking.restoreAll()
+        XCTAssertEqual(h.system.frame(stale.id), right)
+    }
+
     func testParkedWindowsSurviveCrashAndFollowTheUser() async throws {
         let h = try Harness()
         let a = h.system.add("com.example.a", "A", left, pid: 1), b = h.system.add("com.example.b", "B", right, pid: 2), c = h.system.add("com.example.c", "C", right, pid: 3)

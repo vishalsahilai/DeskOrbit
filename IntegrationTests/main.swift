@@ -103,7 +103,7 @@ enum Integration {
         check(await minimized(one), "Parks a window")
         await model.parking.restoreAll()
         let returned = await until { let down = await minimized(one), now = await frame(one); return !down && Geometry.approximatelyEqual(now, spot, tolerance: 6) }
-        check(returned, "Restores a parked window in place")
+        check(returned, "Restores a parked window in place", "expected \(spot)")
 
         await model.startSession(name: "Interruption")
         let down = [await minimized(one), await minimized(two)]
@@ -120,15 +120,14 @@ enum Integration {
         check(pasted, "Pastes into the destination window", model.notice?.text ?? "")
         check(!text(of: pid, title: "harbor-two").contains("pasted-by-bridge"), "Leaves other windows alone")
 
-        let combo = KeyCombo(keyCode: kVK_F15, modifiers: controlKey | optionKey)
-        model.settings.value.setCombo(combo, for: .showQueue)
+        let combo = AppCommand.defaults[.showQueue]!
         check(model.hotkeys.active[.command(.showQueue)] == combo, "Registers a global shortcut")
         let source = CGEventSource(stateID: .hidSystemState)
         for down in [true, false] {
-            let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_F15), keyDown: down); event?.flags = [.maskControl, .maskAlternate]; event?.post(tap: .cghidEventTap)
+            let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(combo.keyCode), keyDown: down); event?.flags = [.maskControl, .maskAlternate]; event?.post(tap: .cghidEventTap)
         }
         let fired = await until(3) { model.isQueueVisible }
-        check(fired, "Responds to a global shortcut")
+        check(fired, "Responds to a global shortcut", "\(model.hotkeys.problems)")
 
         let workspace = model.workspaces.create(name: "Sample")
         await model.workspaces.captureArrangement(workspace.id)

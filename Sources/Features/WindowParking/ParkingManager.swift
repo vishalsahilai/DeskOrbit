@@ -38,7 +38,9 @@ public final class ParkingManager: ObservableObject {
     @discardableResult
     public func park(_ list: [LiveWindow], category: String = "", returnAfter seconds: Double? = nil) async -> [ParkedWindow] {
         var added: [ParkedWindow] = [], changes: [WindowChange] = []
-        for window in list where !live.values.contains(window.id) {
+        for candidate in list where !live.values.contains(candidate.id) {
+            // The window may have moved since the caller listed it, and this position is the one restored later.
+            guard let window = await windows.system.window(candidate.id) else { continue }
             guard window.canMinimize else { onProblems?(["\(window.ref.appName): \(WindowError.notMinimizable.localizedDescription)"]); continue }
             var item = ParkedWindow(ref: window.ref, contextID: contextID())
             item.category = category
