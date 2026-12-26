@@ -37,7 +37,9 @@ jobs:
           want="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/deskorbit.rb)"
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$want"
           brew uninstall --cask "$CASK"
+      # The audit asks GitHub about the release. Without a token, shared machines often exceed the anonymous limit.
       - run: scripts/test-cask.sh
+        env: {HOMEBREW_GITHUB_API_TOKEN: "${{ github.token }}"}
       # Reached only when every step above has passed.
       - name: Publish the cask
         run: |
