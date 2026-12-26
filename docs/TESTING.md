@@ -22,10 +22,12 @@ Without Xcode, `scripts/test.sh` uses a small stand-in for XCTest in `scripts/xc
 | Restart, crash recovery, damaged and older data files | Unit tests | Automated |
 | Process exit, file and download watching, power assertions | Unit tests with real processes, files and IOKit | Automated |
 | Light and dark appearance, minimum window size | Reviewed screenshots | By eye |
+| Every page rendered by the Intel code | Rosetta on macOS 27.3.1 | By script |
 | Packaged app on Apple Silicon, and its Intel code under Rosetta | macOS 27.3.1 | Automated |
 
 ## Not checked
 
+- Window control on a physical Intel Mac. Unit tests pass on Intel hardware, but the desktop of GitHub's Intel machines does not answer Accessibility requests, even from TextEdit.
 - Real external displays, and connecting or disconnecting them. The geometry is unit tested with simulated displays.
 - macOS 13, 14 and 15. The app is built for macOS 13 and newer features are guarded, but it was run only on macOS 26 and 27.
 - Window control with apps other than TextEdit, such as Safari, Chrome, VS Code, Numbers and Excel.

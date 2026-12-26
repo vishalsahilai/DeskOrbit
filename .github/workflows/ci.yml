@@ -47,14 +47,9 @@ jobs:
             dist/
             build/build.log
   desktop:
-    name: Real windows (${{ matrix.name }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {name: Apple Silicon, runner: macos-26}
-          - {name: Intel, runner: macos-26-intel}
-    runs-on: ${{ matrix.runner }}
+    # Apple Silicon only: on GitHub's Intel machines, apps such as TextEdit do not answer Accessibility requests.
+    name: Real windows
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,5 +65,5 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: screenshots-${{ matrix.runner }}
+          name: screenshots
           path: build/screenshots
