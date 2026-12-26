@@ -175,7 +175,7 @@ struct QueuePanel: View {
                 Button("Paste Next") { Task { await clipboard.pasteNext() } }.disabled(clipboard.queue.next == nil)
             }.padding(10)
             if let notice = model.notice { Text(notice.text).font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 10) }
-        }.padding(.top, 26).tint(Color(hex: settings.value.accentHex))
+        }.tint(Color(hex: settings.value.accentHex))
     }
 }
 

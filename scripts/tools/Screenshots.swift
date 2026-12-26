@@ -72,12 +72,45 @@ enum Demo {
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
 
+    /// Opens the parking panel in its expanded state, using the app's own view.
+    static func parkingPanel(_ model: AppModel) async {
+        let state = ParkingPanelState(); state.expanded = true
+        let host = NSHostingView(rootView: ParkingStrip(state: state).environmentObject(model).environmentObject(model.parking).environmentObject(model.settings))
+        let panel = NSPanel(contentRect: NSRect(x: 200, y: 300, width: 250, height: 150), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isOpaque = false; panel.backgroundColor = .clear; panel.contentView = host; panel.orderFrontRegardless()
+        await pause(0.8)
+        capture(panel, "parking-panel"); panel.orderOut(nil)
+    }
+
+    /// Opens the real menu and captures its window. Menus cannot be drawn offscreen, so this needs Screen Recording.
+    static func menu(_ model: AppModel) {
+        guard CGPreflightScreenCaptureAccess() else { return }
+        let menu = NSMenu(); menu.autoenablesItems = false
+        StatusMenuController.build(model, into: menu) { title, symbol, enabled, _ in
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: ""); item.isEnabled = enabled
+            if let symbol { item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
+            return item
+        }
+        let timer = Timer(timeInterval: 1, repeats: false) { _ in
+            let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+            if let found = windows.first(where: { $0[kCGWindowOwnerPID as String] as? Int32 == getpid() && $0[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow)) }),
+               let number = found[kCGWindowNumber as String] as? Int {
+                let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                tool.arguments = ["-x", "-o", "-l\(number)", output.appendingPathComponent("menu-bar.png").path]
+                try? tool.run(); tool.waitUntilExit()
+            }
+            menu.cancelTracking()
+        }
+        RunLoop.main.add(timer, forMode: .eventTracking); RunLoop.main.add(timer, forMode: .common)
+        menu.popUp(positioning: nil, at: NSPoint(x: 300, y: 800), in: nil)
+    }
+
     static func run() async {
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         _ = await eventually(15) { NSApp.windows.contains { $0.canBecomeMain && $0.isVisible } }
         guard let model = AppDelegate.current?.model, let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { print("No window", AppDelegate.current != nil, NSApp.windows); exit(1) }
         model.settings.value.appearance = .light
-        window.setContentSize(NSSize(width: 1050, height: 700)); window.center()
+        window.setContentSize(NSSize(width: 1050, height: 700)); window.center(); NSApp.activate(ignoringOtherApps: true); window.makeKeyAndOrderFront(nil)
         await pause(0.8)
         if let sheet = window.attachedSheet { capture(sheet, "onboarding") }
         model.settings.value.onboardingDone = true
@@ -88,6 +121,11 @@ enum Demo {
         }
         await pages("", [(.overview, "overview"), (.module(.workspaces), "workspaces"), (.module(.clipboard), "clipboard-bridge"), (.module(.groups), "window-groups"), (.module(.history), "layout-history"),
                          (.module(.parking), "window-parking"), (.module(.recipes), "recipes"), (.module(.waiting), "waiting-mode"), (.shortcuts, "shortcuts"), (.settings, "settings"), (.help, "help")])
+        await parkingPanel(model)
+        model.isQueueVisible = true; await pause(0.8)
+        if let queue = NSApp.windows.first(where: { $0.title == "Clipboard Queue" }) { capture(queue, "clipboard-queue") }
+        model.isQueueVisible = false
+        menu(model)
         await model.startSession(name: "University task", minutes: 25)
         model.notes = "Send the seminar outline before lunch."
         await model.startSession(name: "Quick business reply")
@@ -95,7 +133,6 @@ enum Demo {
         await model.returnToOriginal()
         model.settings.value.appearance = .dark
         await pages("-dark", [(.overview, "overview"), (.module(.workspaces), "workspaces"), (.module(.recipes), "recipes")])
-        for panel in NSApp.windows where panel is NSPanel && panel.isVisible { capture(panel, "panel-\(panel.title.lowercased().replacingOccurrences(of: " ", with: "-"))") }
         if window.minSize.width > 0 { model.settings.value.appearance = .light; window.setContentSize(NSSize(width: 820, height: 520)); await pages("-small", [(.overview, "overview"), (.module(.workspaces), "workspaces"), (.module(.clipboard), "clipboard-bridge"), (.module(.groups), "window-groups")]) }
         print("Saved to \(output.path)")
         exit(0)
