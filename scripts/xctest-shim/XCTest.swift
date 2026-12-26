@@ -1,5 +1,7 @@
 // A minimal stand-in for XCTest so the suite can run with only the Command Line Tools installed.
 // Xcode builds and CI use Apple's XCTest instead. Only the features this project uses are provided.
+@_exported import AppKit
+@_exported import Carbon
 @_exported import Foundation
 
 @objcMembers open class XCTestCase: NSObject { public override required init() { super.init() } }

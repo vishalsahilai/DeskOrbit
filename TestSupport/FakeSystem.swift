@@ -2,6 +2,9 @@ import CoreGraphics
 import Foundation
 @testable import PaneHarborCore
 
+/// Carbon, which XCTest imports, has an old type with the same name.
+typealias WindowRef = PaneHarborCore.WindowRef
+
 /// An in-memory desktop with fictional windows. Shared by the unit tests and the screenshot tool.
 @MainActor
 final class FakeWindowSystem: WindowSystem {
