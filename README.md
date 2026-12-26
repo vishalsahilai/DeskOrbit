@@ -98,13 +98,23 @@ Screenshots show the real app with fictional data.
 
 ## Install
 
-Requires macOS 13 Ventura or later.
+Requires macOS 13 Ventura or later, on Apple Silicon or Intel.
+
+**With [Homebrew](https://brew.sh):**
+
+```sh
+brew install --cask vishalsahilai/tap/paneharbor
+```
+
+**Or download it:**
 
 1. Download the DMG from the [latest release](https://github.com/vishalsahilai/PaneHarbor/releases/latest).
 2. Open it and drag PaneHarbor to Applications.
-3. Open PaneHarbor. macOS blocks it the first time. Go to **System Settings › Privacy & Security** and choose **Open Anyway**.
+3. Open PaneHarbor from Applications.
 
-> **Signing status:** the app is signed ad hoc. It is not signed with an Apple Developer ID and not notarized, which is why step 3 is needed. Apple explains it in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/mh40616/mac). Checksums are published with each release, and you can [build it yourself](docs/BUILDING.md).
+Either way, macOS blocks the app the first time. After trying to open it, go to **System Settings › Privacy & Security** and choose **Open Anyway**. A ZIP is also available on the release page.
+
+> **Signing status:** the app is signed ad hoc. It is not signed with an Apple Developer ID and not notarized, which is why that approval is needed. Apple explains it in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/mh40616/mac). Checksums are published with each release, and you can [build it yourself](docs/BUILDING.md).
 
 [Checksums, updating and uninstalling](docs/INSTALLATION.md)
 

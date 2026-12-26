@@ -4,7 +4,21 @@
 
 macOS 13 Ventura or later, on Apple Silicon or Intel.
 
-## Install
+## Install with Homebrew
+
+```sh
+brew install --cask vishalsahilai/tap/paneharbor
+```
+
+| Task | Command |
+| --- | --- |
+| Upgrade | `brew upgrade --cask vishalsahilai/tap/paneharbor` |
+| Uninstall | `brew uninstall --cask vishalsahilai/tap/paneharbor` |
+| Uninstall and delete PaneHarbor's data | `brew uninstall --zap --cask vishalsahilai/tap/paneharbor` |
+
+The [tap](https://github.com/vishalsahilai/homebrew-tap) installs the same DMG as below and checks its checksum. macOS still asks you to approve the app the first time.
+
+## Install by hand
 
 1. Download the DMG from the [latest release](https://github.com/vishalsahilai/PaneHarbor/releases/latest).
 2. Open it and drag **PaneHarbor** to **Applications**.
