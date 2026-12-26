@@ -151,12 +151,13 @@ enum Integration {
     }
 }
 
+setvbuf(stdout, nil, _IOLBF, 0)
 guard ProcessInfo.processInfo.environment["CI"] != nil || ProcessInfo.processInfo.environment["PANEHARBOR_ALLOW_REAL_WINDOWS"] == "1" else {
     print("SKIPPED: this test moves real windows. Set PANEHARBOR_ALLOW_REAL_WINDOWS=1 to allow it on this Mac."); exit(2)
 }
 let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PANEHARBOR_TEST_FOLDER"]!)
 NSApplication.shared.setActivationPolicy(.accessory)
-DispatchQueue.main.asyncAfter(deadline: .now() + 170) { print("FAIL  Timed out"); exit(1) }
+DispatchQueue.global().asyncAfter(deadline: .now() + 150) { print("FAIL  Timed out"); exit(1) }
 Task { @MainActor in
     do { try await Integration.run(folder) } catch { Integration.check(false, "No unexpected error", "\(error)") }
     print("Integration: \(Integration.passed) passed, \(Integration.failed) failed")

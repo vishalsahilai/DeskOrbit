@@ -9,7 +9,8 @@ struct GroupsView: View {
     var body: some View {
         Group {
             if manager.groups.isEmpty {
-                VStack { AccessibilityBanner(permissions: permissions).padding(Space.l)
+                // Inside a scroll view, wrapped text cannot raise the window's minimum height.
+                Page(title: "Window Groups") { AccessibilityBanner(permissions: permissions)
                     EmptyState(symbol: "rectangle.3.group", title: "No window groups", message: "Group windows from different apps to arrange, minimize or move them together.") {
                         Button("Create Group…") { creating = true }.buttonStyle(.borderedProminent).disabled(!permissions.accessibility)
                     } }

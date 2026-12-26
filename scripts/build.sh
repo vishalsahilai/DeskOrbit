@@ -26,13 +26,14 @@ else
   wait $b || { grep error: "$BUILD/build-x86_64.log"; fail "The x86_64 build failed"; }
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
   lipo -create "$BUILD/release-arm64/$APP_NAME" "$BUILD/release-x86_64/$APP_NAME" -output "$APP/Contents/MacOS/$APP_NAME"
-  strip -x "$APP/Contents/MacOS/$APP_NAME"
   number="$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\([0-9]*\)".*/\1/p' "$ROOT/project.yml")"
   sed -e "s/\$(EXECUTABLE_NAME)/$APP_NAME/; s/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.vishalsahilai.paneharbor/; s/\$(MARKETING_VERSION)/$VERSION/; s/\$(CURRENT_PROJECT_VERSION)/$number/; s/\$(MACOSX_DEPLOYMENT_TARGET)/$MIN_MACOS/" \
     "$ROOT/App/Info.plist" > "$APP/Contents/Info.plist"
   cp "$ROOT/assets/artwork/AppIcon.icns" "$APP/Contents/Resources/"
   printf 'APPL????' > "$APP/Contents/PkgInfo"
 fi
+# Debug records contain the builder's folder names and are not needed at run time.
+strip -S -x "$APP/Contents/MacOS/$APP_NAME"
 # A Developer ID identity can be supplied; otherwise the app is signed ad hoc.
 IDENTITY="${PANEHARBOR_SIGN_IDENTITY:--}"
 flags=(--force --options runtime --sign "$IDENTITY"); [[ "$IDENTITY" == "-" ]] || flags+=(--timestamp)

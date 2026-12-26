@@ -172,7 +172,8 @@ final class Harness {
     let apps = FakeApps(), board = FakePasteboard(), paste = FakePaste(), notifier = FakeNotifier(), hotkeys = FakeHotkeys(), power = FakePower()
     let directory: URL
     let defaults: UserDefaults
-    private(set) var model: AppModel
+    private(set) var model: AppModel { didSet { database = model.database } }
+    nonisolated(unsafe) private var database: Database?
 
     init(displays list: [DisplayInfo] = [FakeDisplays.main], settings: (inout AppSettings) -> Void = { _ in }) throws {
         displays = FakeDisplays(list)
@@ -184,6 +185,7 @@ final class Harness {
         settings(&initial)
         defaults.set(try JSONEncoder().encode(initial), forKey: "settings")
         model = try Self.make(directory, defaults, displays, system, apps, board, paste, notifier, hotkeys, power)
+        database = model.database
         model.launch()
     }
 
@@ -201,7 +203,7 @@ final class Harness {
             systemCombos: { [] }, power: power, powerStatus: { power.status }))
     }
 
-    deinit { try? FileManager.default.removeItem(at: directory) }
+    deinit { database?.flush(); try? FileManager.default.removeItem(at: directory) }
 }
 
 func pause(_ seconds: Double) async { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) }

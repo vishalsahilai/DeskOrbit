@@ -20,7 +20,7 @@ struct HistoryView: View {
     var body: some View {
         Group {
             if history.stack.entries.isEmpty {
-                VStack { AccessibilityBanner(permissions: permissions).padding(Space.l)
+                Page(title: "Layout History") { AccessibilityBanner(permissions: permissions)
                     EmptyState(symbol: "clock.arrow.circlepath", title: "No layout changes yet", message: "Arrangements made with PaneHarbor appear here and can be undone. You can also track windows you move yourself.") {
                         Toggle("Track changes made outside PaneHarbor", isOn: $settings.value.historyTracksExternal)
                     } }

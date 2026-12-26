@@ -59,13 +59,21 @@ enum Demo {
         model.waiting.begin(short); model.waiting.markComplete(short.id)
     }
 
+    /// Runs the system tool, giving up after ten seconds.
+    nonisolated static func screenshot(_ number: Int, _ name: String) {
+        let folder = ProcessInfo.processInfo.environment["PANEHARBOR_SCREENSHOTS"]!
+        let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); tool.arguments = ["-x", "-o", "-l\(number)", "\(folder)/\(name).png"]
+        try? tool.run()
+        for _ in 0..<200 where tool.isRunning { usleep(50_000) }
+        if tool.isRunning { tool.terminate(); print("Capturing \(name) took too long") }
+    }
+
     static func capture(_ window: NSWindow, _ name: String) {
         guard let view = window.contentView?.superview ?? window.contentView else { return }
         let path = output.appendingPathComponent(name + ".png").path
         // The system tool includes materials and shadows but needs Screen Recording, which hosted CI machines have.
         if CGPreflightScreenCaptureAccess() {
-            let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); tool.arguments = ["-x", "-o", "-l\(window.windowNumber)", path]
-            try? tool.run(); tool.waitUntilExit(); return
+            screenshot(window.windowNumber, name); return
         }
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
@@ -91,17 +99,15 @@ enum Demo {
             if let symbol { item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
             return item
         }
-        let timer = Timer(timeInterval: 1, repeats: false) { _ in
+        // The main thread is busy tracking the menu, so the capture runs on another one.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
             let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
             if let found = windows.first(where: { $0[kCGWindowOwnerPID as String] as? Int32 == getpid() && $0[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow)) }),
-               let number = found[kCGWindowNumber as String] as? Int {
-                let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-                tool.arguments = ["-x", "-o", "-l\(number)", output.appendingPathComponent("menu-bar.png").path]
-                try? tool.run(); tool.waitUntilExit()
-            }
-            menu.cancelTracking()
+               let number = found[kCGWindowNumber as String] as? Int { screenshot(number, "menu-bar") }
+            let modes = [RunLoop.Mode.eventTracking.rawValue, CFRunLoopMode.commonModes.rawValue as String] as CFArray
+            CFRunLoopPerformBlock(CFRunLoopGetMain(), modes) { menu.cancelTracking() }
+            CFRunLoopWakeUp(CFRunLoopGetMain())
         }
-        RunLoop.main.add(timer, forMode: .eventTracking); RunLoop.main.add(timer, forMode: .common)
         menu.popUp(positioning: nil, at: NSPoint(x: 300, y: 800), in: nil)
     }
 
@@ -125,7 +131,6 @@ enum Demo {
         model.isQueueVisible = true; await pause(0.8)
         if let queue = NSApp.windows.first(where: { $0.title == "Clipboard Queue" }) { capture(queue, "clipboard-queue") }
         model.isQueueVisible = false
-        menu(model)
         await model.startSession(name: "University task", minutes: 25)
         model.notes = "Send the seminar outline before lunch."
         await model.startSession(name: "Quick business reply")
@@ -134,6 +139,7 @@ enum Demo {
         model.settings.value.appearance = .dark
         await pages("-dark", [(.overview, "overview"), (.module(.workspaces), "workspaces"), (.module(.recipes), "recipes")])
         if window.minSize.width > 0 { model.settings.value.appearance = .light; window.setContentSize(NSSize(width: 820, height: 520)); await pages("-small", [(.overview, "overview"), (.module(.workspaces), "workspaces"), (.module(.clipboard), "clipboard-bridge"), (.module(.groups), "window-groups")]) }
+        menu(model)
         print("Saved to \(output.path)")
         exit(0)
     }
@@ -142,6 +148,8 @@ enum Demo {
 @main
 struct Screenshots {
     @MainActor static func main() {
+        setvbuf(stdout, nil, _IOLBF, 0)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 120) { print("Timed out"); exit(1) }
         AppDelegate.dependencies = { Demo.dependencies() }
         Task { await Demo.run() }
         PaneHarborApp.main()

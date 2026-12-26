@@ -27,18 +27,21 @@ final class PaneHarborUITests: XCTestCase {
         let field = app.sheets.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.click(); field.typeText("Coding")
-        app.buttons["Create Workspace"].click()
+        app.sheets.buttons["Create Workspace"].click()
         XCTAssertTrue(app.staticTexts["Coding"].firstMatch.waitForExistence(timeout: 10))
     }
 
     func testEveryPageOpens() {
         skipSetup()
+        let height = app.windows.firstMatch.frame.height
         for page in ["Workspaces", "Temporary Sessions", "Clipboard Bridge", "Window Groups", "Layout History", "Window Parking", "Recipes", "Waiting Mode",
                      "Keyboard Shortcuts", "Settings", "Help and About", "Overview"] {
             let row = app.outlines.staticTexts[page].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), page)
             row.click()
             XCTAssertTrue(app.windows[page].waitForExistence(timeout: 5), "\(page) did not open")
+            // Page content must never force the window to grow.
+            XCTAssertLessThanOrEqual(app.windows[page].frame.height, height + 1, "\(page) resized the window")
         }
     }
 
