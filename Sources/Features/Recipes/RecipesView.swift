@@ -99,7 +99,7 @@ struct RecipeEditor: View {
                         Menu("Add Step") { ForEach(RecipeActionKind.allCases) { kind in Button { draft.actions.append(RecipeAction(kind)) } label: { Label(kind.title, systemImage: kind.symbol) } } }.fixedSize().disabled(draft.actions.count >= RecipeValidator.maximumActions) }
                 }
                 TriggerSection(draft: $draft)
-                if loops { Label("This recipe would start itself again. PaneHarbor stops such loops, but the triggers should be changed.", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.orange) }
+                if loops { Label("This recipe would start itself again. DeskOrbit stops such loops, but the triggers should be changed.", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.orange) }
                 Section("If a step fails") {
                     Toggle("Stop the recipe", isOn: $draft.stopOnError)
                     Toggle("Undo completed steps that can be reversed", isOn: $draft.rollbackOnFailure)

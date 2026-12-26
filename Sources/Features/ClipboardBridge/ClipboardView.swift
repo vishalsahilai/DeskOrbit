@@ -186,7 +186,7 @@ private struct ClipHistoryView: View {
     @State private var filter = ""
     var body: some View {
         let items = clipboard.history.filter { filter.isEmpty || $0.text.localizedCaseInsensitiveContains(filter) }
-        Page(title: "Clipboard Bridge", subtitle: "Items for \(model.contextName). Collections are kept inside PaneHarbor; the macOS clipboard itself is always shared.") {
+        Page(title: "Clipboard Bridge", subtitle: "Items for \(model.contextName). Collections are kept inside DeskOrbit; the macOS clipboard itself is always shared.") {
             HStack {
                 Toggle("Record clipboard history", isOn: $settings.value.clipboardHistoryEnabled)
                 if settings.value.clipboardHistoryEnabled { Button(clipboard.historyPaused ? "Resume" : "Pause") { clipboard.historyPaused.toggle() } }
@@ -223,7 +223,7 @@ private struct SlotsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var clipboard: ClipboardManager
     var body: some View {
-        Page(title: "Clipboard Bridge", subtitle: "Nine numbered places for things you paste often. Slots are cleared when PaneHarbor quits.") {
+        Page(title: "Clipboard Bridge", subtitle: "Nine numbered places for things you paste often. Slots are cleared when DeskOrbit quits.") {
             Panel {
                 ForEach(1...9, id: \.self) { number in
                     let item = clipboard.slots[number]

@@ -1,6 +1,6 @@
 import Carbon.HIToolbox
 import XCTest
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 @MainActor
 private final class FakeHost: RecipeHost {
@@ -255,7 +255,7 @@ final class WaitingTests: XCTestCase {
     }
 
     func testRealPowerAssertionCreatesAndReleases() throws {
-        let real = IOKitAssertions(); let id = try XCTUnwrap(real.create(display: false, reason: "PaneHarbor test")); real.release(id)
+        let real = IOKitAssertions(); let id = try XCTUnwrap(real.create(display: false, reason: "DeskOrbit test")); real.release(id)
     }
 
     func testWorkspaceKeepAwakeFollowsWorkspace() async throws {

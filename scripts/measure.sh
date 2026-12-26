@@ -1,11 +1,11 @@
 #!/bin/bash
-# Measures launch time, idle CPU and memory of build/PaneHarbor.app with an isolated profile.
+# Measures launch time, idle CPU and memory of build/DeskOrbit.app with an isolated profile.
 # The CPU figure is processor time used over a full 60 seconds, not a momentary sample.
 source "$(dirname "$0")/common.sh"
 bin="$BUILD/$APP_NAME.app/Contents/MacOS/$APP_NAME"; profile="$BUILD/measure-$$"; seconds="${1:-60}"
 [[ -x "$bin" ]] || fail "Run scripts/build.sh first"
 mkdir -p "$profile"
-PANEHARBOR_DATA_DIR="$profile" "$bin" >/dev/null 2>&1 & pid=$!
+DESKORBIT_DATA_DIR="$profile" "$bin" >/dev/null 2>&1 & pid=$!
 trap 'kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true; remove_generated "${BUILD:?}/measure-$$"' EXIT
 # Startup work must finish first, or it would be counted as idle use.
 sleep 15

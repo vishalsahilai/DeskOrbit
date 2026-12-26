@@ -3,7 +3,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 @MainActor
 enum Integration {
@@ -12,7 +12,7 @@ enum Integration {
         if condition { passed += 1; print("PASS  \(name)") } else { failed += 1; print("FAIL  \(name)  \(detail)") }
     }
 
-    /// Moves a window from outside PaneHarbor's services, the way a user's drag would.
+    /// Moves a window from outside DeskOrbit's services, the way a user's drag would.
     static func dragExternally(pid: Int32, title: String, by dx: CGFloat) {
         var value: CFTypeRef?
         AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &value)
@@ -46,7 +46,7 @@ enum Integration {
         return await condition()
     }
 
-    /// Separates a slow or missing desktop from a fault in PaneHarbor by asking macOS directly, without a time limit.
+    /// Separates a slow or missing desktop from a fault in DeskOrbit by asking macOS directly, without a time limit.
     static func diagnose(_ pid: Int32) {
         let onScreen = (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []).filter { $0[kCGWindowOwnerPID as String] as? Int32 == pid }
         let element = AXUIElementCreateApplication(pid)
@@ -59,7 +59,7 @@ enum Integration {
 
     static func run(_ folder: URL) async throws {
         guard AXIsProcessTrusted() else { print("SKIPPED: this machine does not allow Accessibility for the test process"); exit(2) }
-        let files = ["harbor-one.txt", "harbor-two.txt"].map { folder.appendingPathComponent($0) }
+        let files = ["orbit-one.txt", "orbit-two.txt"].map { folder.appendingPathComponent($0) }
         for file in files { try Data("Sample\n".utf8).write(to: file) }
         let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
         let app = try await NSWorkspace.shared.open(files, withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
@@ -68,7 +68,7 @@ enum Integration {
         let model = try AppModel(dataDirectory: folder.appendingPathComponent("profile"), defaults: UserDefaults(suiteName: folder.appendingPathComponent("Preferences").path)!, dependencies: .live())
         model.settings.value.windowGap = 0
         model.launch()
-        func open() async -> [LiveWindow] { await model.windows.refresh().filter { $0.id.pid == pid && $0.ref.title.hasPrefix("harbor-") }.sorted { $0.ref.title < $1.ref.title } }
+        func open() async -> [LiveWindow] { await model.windows.refresh().filter { $0.id.pid == pid && $0.ref.title.hasPrefix("orbit-") }.sorted { $0.ref.title < $1.ref.title } }
         let started = Date()
         let found = await until(60) { await open().count == 2 }
         print("INFO  Windows appeared after \(Format.duration(Date().timeIntervalSince(started)))")
@@ -79,7 +79,7 @@ enum Integration {
         let (one, two) = (list[0], list[1])
         func frame(_ w: LiveWindow) async -> CGRect { await model.windows.system.window(w.id)?.ref.frame ?? .zero }
         func minimized(_ w: LiveWindow) async -> Bool { await model.windows.system.window(w.id)?.ref.minimized ?? false }
-        check(one.ref.documentURL?.contains("harbor-one") == true, "Reads the document of a window")
+        check(one.ref.documentURL?.contains("orbit-one") == true, "Reads the document of a window")
         let area = model.windows.displays.displays[0].visibleFrame
 
         guard let group = model.groups.create(name: "Pair", windows: [one, two]) else { return }
@@ -96,7 +96,7 @@ enum Integration {
         model.groups.edit(group.id) { $0.linkedMove = true }
         try await Task.sleep(nanoseconds: 1_500_000_000)
         let before = await frame(two)
-        for _ in 0..<5 { dragExternally(pid: pid, title: "harbor-one", by: 12); try await Task.sleep(nanoseconds: 40_000_000) }
+        for _ in 0..<5 { dragExternally(pid: pid, title: "orbit-one", by: 12); try await Task.sleep(nanoseconds: 40_000_000) }
         let followed = await until { abs(await frame(two).minX - before.minX - 60) < 6 }
         check(followed, "Moves linked windows together", "\(before) -> \(await frame(two))")
         let entries = model.history.stack.entries.count
@@ -107,7 +107,7 @@ enum Integration {
         model.settings.value.historyTracksExternal = true
         try await Task.sleep(nanoseconds: 1_500_000_000)
         let count = model.history.stack.entries.count
-        for _ in 0..<5 { dragExternally(pid: pid, title: "harbor-two", by: 5); try await Task.sleep(nanoseconds: 40_000_000) }
+        for _ in 0..<5 { dragExternally(pid: pid, title: "orbit-two", by: 5); try await Task.sleep(nanoseconds: 40_000_000) }
         let tracked = await until { model.history.stack.entries.count == count + 1 }
         check(tracked, "Records an outside move as one change", "\(model.history.stack.entries.count - count)")
         model.settings.value.historyTracksExternal = false
@@ -130,9 +130,9 @@ enum Integration {
         model.clipboard.destination = list.first { $0.id == one.id }
         model.clipboard.queue.mutate { $0 = [ClipItem(kind: .text, text: "pasted-by-bridge")] }
         await model.clipboard.pasteNext()
-        let pasted = await until { text(of: pid, title: "harbor-one").contains("pasted-by-bridge") }
+        let pasted = await until { text(of: pid, title: "orbit-one").contains("pasted-by-bridge") }
         check(pasted, "Pastes into the destination window", model.notice?.text ?? "")
-        check(!text(of: pid, title: "harbor-two").contains("pasted-by-bridge"), "Leaves other windows alone")
+        check(!text(of: pid, title: "orbit-two").contains("pasted-by-bridge"), "Leaves other windows alone")
 
         let combo = AppCommand.defaults[.showQueue]!
         check(model.hotkeys.active[.command(.showQueue)] == combo, "Registers a global shortcut")
@@ -145,7 +145,7 @@ enum Integration {
 
         let workspace = model.workspaces.create(name: "Sample")
         await model.workspaces.captureArrangement(workspace.id)
-        model.workspaces.edit(workspace.id) { w in w.apps.removeAll { $0.bundleID != "com.apple.TextEdit" }; w.windows.removeAll { !$0.title.hasPrefix("harbor-") }; w.pinned = files.map(FileRef.init(url:)); w.openItemsOnActivate = true }
+        model.workspaces.edit(workspace.id) { w in w.apps.removeAll { $0.bundleID != "com.apple.TextEdit" }; w.windows.removeAll { !$0.title.hasPrefix("orbit-") }; w.pinned = files.map(FileRef.init(url:)); w.openItemsOnActivate = true }
         let saved = await frame(two)
         _ = try? await model.windows.system.setFrame(saved.offsetBy(dx: -30, dy: 30), of: two.id)
         await model.workspaces.activate(workspace.id)
@@ -156,7 +156,7 @@ enum Integration {
         let quit = await until { app.isTerminated }
         check(quit, "Test app closed")
         await model.workspaces.activate(workspace.id)
-        let reopened = await until(15) { await model.windows.refresh().filter { $0.ref.title.hasPrefix("harbor-") }.count == 2 }
+        let reopened = await until(15) { await model.windows.refresh().filter { $0.ref.title.hasPrefix("orbit-") }.count == 2 }
         check(reopened, "Reopens a closed app and its files")
         NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.TextEdit").forEach { $0.forceTerminate() }
         model.shutdown()
@@ -165,10 +165,10 @@ enum Integration {
 }
 
 setvbuf(stdout, nil, _IOLBF, 0)
-guard ProcessInfo.processInfo.environment["CI"] != nil || ProcessInfo.processInfo.environment["PANEHARBOR_ALLOW_REAL_WINDOWS"] == "1" else {
-    print("SKIPPED: this test moves real windows. Set PANEHARBOR_ALLOW_REAL_WINDOWS=1 to allow it on this Mac."); exit(2)
+guard ProcessInfo.processInfo.environment["CI"] != nil || ProcessInfo.processInfo.environment["DESKORBIT_ALLOW_REAL_WINDOWS"] == "1" else {
+    print("SKIPPED: this test moves real windows. Set DESKORBIT_ALLOW_REAL_WINDOWS=1 to allow it on this Mac."); exit(2)
 }
-let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PANEHARBOR_TEST_FOLDER"]!)
+let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["DESKORBIT_TEST_FOLDER"]!)
 NSApplication.shared.setActivationPolicy(.accessory)
 DispatchQueue.global().asyncAfter(deadline: .now() + 200) { print("FAIL  Timed out"); exit(1) }
 Task { @MainActor in

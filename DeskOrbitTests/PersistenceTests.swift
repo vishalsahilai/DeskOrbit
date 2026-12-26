@@ -1,10 +1,10 @@
 import Carbon.HIToolbox
 import XCTest
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 @MainActor
 final class PersistenceTests: XCTestCase {
-    private func temporary() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("db-\(UUID().uuidString)/PaneHarbor.sqlite") }
+    private func temporary() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("db-\(UUID().uuidString)/DeskOrbit.sqlite") }
 
     func testMigrationKeepsDataAndMakesBackup() throws {
         let url = temporary(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
@@ -45,6 +45,46 @@ final class PersistenceTests: XCTestCase {
         for suffix in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
         try Data(repeating: 0x41, count: 8192).write(to: url)
         XCTAssertEqual(try Database(url: url).load(Workspace.self, kind: .workspace).map(\.name), ["Saved"])
+    }
+
+    // MARK: Data from the previous app name
+
+    func testLegacyDatabaseIsCopiedOnceAndLeftInPlace() throws {
+        let old = temporary(), new = temporary()
+        defer { for url in [old, new] { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) } }
+        XCTAssertFalse(try LegacyImport.copyDatabase(from: old, to: new), "nothing to import")
+        // Kept open, as if the old app were still running with unsaved WAL content.
+        let previous = try Database(url: old)
+        previous.save(Workspace(name: "Thesis"), kind: .workspace, id: "1"); previous.flush()
+        let before = try Data(contentsOf: old)
+        XCTAssertTrue(try LegacyImport.copyDatabase(from: old, to: new))
+        XCTAssertEqual(try Database(url: new).load(Workspace.self, kind: .workspace).map(\.name), ["Thesis"])
+        XCTAssertEqual(try Data(contentsOf: old), before); XCTAssertEqual(previous.load(Workspace.self, kind: .workspace).count, 1)
+        previous.save(Workspace(name: "Later"), kind: .workspace, id: "2"); previous.flush()
+        XCTAssertFalse(try LegacyImport.copyDatabase(from: old, to: new), "existing data is never replaced")
+        XCTAssertEqual(try Database(url: new).load(Workspace.self, kind: .workspace).count, 1)
+    }
+
+    func testDamagedLegacyDatabaseIsReportedAndLeavesNothingBehind() throws {
+        let old = temporary(), new = temporary()
+        defer { for url in [old, new] { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) } }
+        try FileManager.default.createDirectory(at: old.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(repeating: 0x41, count: 4096).write(to: old)
+        XCTAssertThrowsError(try LegacyImport.copyDatabase(from: old, to: new))
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: new.deletingLastPathComponent().path).isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.path))
+    }
+
+    func testLegacySettingsAndExportsAreAccepted() throws {
+        let old = MemoryDefaults(), new = MemoryDefaults()
+        XCTAssertFalse(LegacyImport.copySettings(from: old, to: new))
+        var settings = AppSettings(); settings.accentHex = "#0D9488"
+        old.set(try JSONEncoder().encode(settings), forKey: "settings")
+        XCTAssertTrue(LegacyImport.copySettings(from: old, to: new)); XCTAssertEqual(SettingsStore(defaults: new).value.accentHex, "#0D9488")
+        settings.accentHex = "#DC2626"; old.set(try JSONEncoder().encode(settings), forKey: "settings")
+        XCTAssertFalse(LegacyImport.copySettings(from: old, to: new), "existing settings are never replaced")
+        var file = ConfigurationFile(workspaces: [Workspace(name: "Old export")]); file.format = "paneharbor-configuration"
+        XCTAssertEqual(try ConfigurationFile.decode(file.encoded()).workspaces?.count, 1)
     }
 
     func testUnreadableRecordDoesNotHideOthers() throws {

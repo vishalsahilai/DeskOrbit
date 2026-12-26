@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5A90D123516080282220DC57"
-               BuildableName = "PaneHarbor.app"
-               BlueprintName = "PaneHarbor"
-               ReferencedContainer = "container:PaneHarbor.xcodeproj">
+               BlueprintIdentifier = "024C2C89DD473044748CDB2F"
+               BuildableName = "DeskOrbit.app"
+               BlueprintName = "DeskOrbit"
+               ReferencedContainer = "container:DeskOrbit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,10 +30,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B2E5DD72D7594EE7A0077450"
-               BuildableName = "PaneHarborTests.xctest"
-               BlueprintName = "PaneHarborTests"
-               ReferencedContainer = "container:PaneHarbor.xcodeproj">
+               BlueprintIdentifier = "A533EB9744656D1FD04694AE"
+               BuildableName = "DeskOrbitTests.xctest"
+               BlueprintName = "DeskOrbitTests"
+               ReferencedContainer = "container:DeskOrbit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -44,10 +44,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E894194098183BFA8767F1F9"
-               BuildableName = "PaneHarborUITests.xctest"
-               BlueprintName = "PaneHarborUITests"
-               ReferencedContainer = "container:PaneHarbor.xcodeproj">
+               BlueprintIdentifier = "D77F3FB1BFCAA50C318E99C7"
+               BuildableName = "DeskOrbitUITests.xctest"
+               BlueprintName = "DeskOrbitUITests"
+               ReferencedContainer = "container:DeskOrbit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -61,10 +61,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5A90D123516080282220DC57"
-            BuildableName = "PaneHarbor.app"
-            BlueprintName = "PaneHarbor"
-            ReferencedContainer = "container:PaneHarbor.xcodeproj">
+            BlueprintIdentifier = "024C2C89DD473044748CDB2F"
+            BuildableName = "DeskOrbit.app"
+            BlueprintName = "DeskOrbit"
+            ReferencedContainer = "container:DeskOrbit.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -73,10 +73,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B2E5DD72D7594EE7A0077450"
-               BuildableName = "PaneHarborTests.xctest"
-               BlueprintName = "PaneHarborTests"
-               ReferencedContainer = "container:PaneHarbor.xcodeproj">
+               BlueprintIdentifier = "A533EB9744656D1FD04694AE"
+               BuildableName = "DeskOrbitTests.xctest"
+               BlueprintName = "DeskOrbitTests"
+               ReferencedContainer = "container:DeskOrbit.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -84,10 +84,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E894194098183BFA8767F1F9"
-               BuildableName = "PaneHarborUITests.xctest"
-               BlueprintName = "PaneHarborUITests"
-               ReferencedContainer = "container:PaneHarbor.xcodeproj">
+               BlueprintIdentifier = "D77F3FB1BFCAA50C318E99C7"
+               BuildableName = "DeskOrbitUITests.xctest"
+               BlueprintName = "DeskOrbitUITests"
+               ReferencedContainer = "container:DeskOrbit.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -108,10 +108,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5A90D123516080282220DC57"
-            BuildableName = "PaneHarbor.app"
-            BlueprintName = "PaneHarbor"
-            ReferencedContainer = "container:PaneHarbor.xcodeproj">
+            BlueprintIdentifier = "024C2C89DD473044748CDB2F"
+            BuildableName = "DeskOrbit.app"
+            BlueprintName = "DeskOrbit"
+            ReferencedContainer = "container:DeskOrbit.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -127,10 +127,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5A90D123516080282220DC57"
-            BuildableName = "PaneHarbor.app"
-            BlueprintName = "PaneHarbor"
-            ReferencedContainer = "container:PaneHarbor.xcodeproj">
+            BlueprintIdentifier = "024C2C89DD473044748CDB2F"
+            BuildableName = "DeskOrbit.app"
+            BlueprintName = "DeskOrbit"
+            ReferencedContainer = "container:DeskOrbit.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

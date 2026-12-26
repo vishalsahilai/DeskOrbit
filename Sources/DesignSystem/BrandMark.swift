@@ -1,6 +1,6 @@
 import AppKit
 
-/// Draws the PaneHarbor symbol: two overlapping panes held above a harbor curve.
+/// Draws the DeskOrbit symbol: two overlapping panes above an orbit curve.
 /// The app icon, menu bar icon and in-app logo all come from this code.
 public enum BrandMark {
     static let indigo = CGColor(srgbRed: 0.388, green: 0.400, blue: 0.945, alpha: 1)

@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability privately through [GitHub security advisories](https://github.com/vishalsahilai/PaneHarbor/security/advisories/new). Please do not open a public issue. The latest release is supported.
+Report a vulnerability privately through [GitHub security advisories](https://github.com/vishalsahilai/DeskOrbit/security/advisories/new). Please do not open a public issue. The latest release is supported.
 
 Relevant design choices:
 

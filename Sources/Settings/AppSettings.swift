@@ -104,7 +104,7 @@ public struct AppSettings: Codable, Hashable {
 
 @MainActor
 public final class SettingsStore: ObservableObject {
-    private static let key = "settings"
+    nonisolated static let key = "settings"
     private let defaults: UserDefaults
     @Published public var value: AppSettings {
         didSet {

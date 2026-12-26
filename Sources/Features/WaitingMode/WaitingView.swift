@@ -9,7 +9,7 @@ struct WaitingView: View {
     var body: some View {
         Group {
             if waiting.sessions.isEmpty {
-                EmptyState(symbol: "hourglass", title: "Nothing to wait for", message: "Watch an app, process, file or timer. PaneHarbor can keep the Mac awake and tell you what it observed.") {
+                EmptyState(symbol: "hourglass", title: "Nothing to wait for", message: "Watch an app, process, file or timer. DeskOrbit can keep the Mac awake and tell you what it observed.") {
                     Button("New Waiting Session…") { adding = true }.buttonStyle(.borderedProminent)
                 }
             } else {

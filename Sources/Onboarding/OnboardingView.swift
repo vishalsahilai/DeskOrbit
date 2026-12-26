@@ -44,7 +44,7 @@ struct OnboardingView: View {
         VStack(spacing: Space.m) {
             Spacer()
             Image(nsImage: BrandMark.appIconImage(size: 120)).accessibilityHidden(true)
-            Text("Welcome to PaneHarbor").font(.largeTitle.weight(.semibold))
+            Text("Welcome to DeskOrbit").font(.largeTitle.weight(.semibold))
             Text("Switch tasks. Keep your place.").font(.title3).foregroundStyle(.secondary)
             Text("Everything stays on this Mac. There is no account and nothing to pay.").foregroundStyle(.secondary)
             Spacer()
@@ -69,12 +69,12 @@ struct OnboardingView: View {
 
     private var access: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            heading("Window control", needsAccess ? "To move and minimize windows from other apps, macOS requires your permission under Accessibility. PaneHarbor does not read what you type or record your screen." : "The features you chose do not need extra permissions.")
+            heading("Window control", needsAccess ? "To move and minimize windows from other apps, macOS requires your permission under Accessibility. DeskOrbit does not read what you type or record your screen." : "The features you chose do not need extra permissions.")
             if needsAccess {
                 if permissions.accessibility { Label("Accessibility is allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.title3) }
                 else {
                     HStack { Button("Allow Accessibility…") { permissions.requestAccessibility() }.controlSize(.large); Button("Open System Settings") { permissions.openSettings("Accessibility") }.controlSize(.large) }
-                    Text("Turn on PaneHarbor in the list. This page updates by itself. You can also continue without it.").foregroundStyle(.secondary)
+                    Text("Turn on DeskOrbit in the list. This page updates by itself. You can also continue without it.").foregroundStyle(.secondary)
                 }
             }
             Text("Notifications and Screen Recording are optional. You are asked only if you use a feature that needs them.").foregroundStyle(.secondary)

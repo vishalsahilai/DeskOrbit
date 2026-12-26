@@ -287,7 +287,7 @@ struct ShortcutRecorder: View {
             if event.keyCode == 53 { end(); return nil }
             guard let new = KeyCombo(event: event) else { message = "Add Control, or Command and Option"; return nil }
             if conflicts.contains(where: { $0.value == new && $0.key != target }) {
-                message = "Already used in PaneHarbor"
+                message = "Already used in DeskOrbit"
             } else if let problem = model.hotkeys.conflict(for: new, excluding: target) {
                 message = problem
             } else { onChange(new) }

@@ -56,7 +56,7 @@ struct MainView: View {
             Button("Continue Session") { sessions.resumeRecovered() }
             Button("Discard", role: .destructive) { sessions.forgetRecovered() }
         } message: {
-            Text("“\(sessions.stack.last?.name ?? "")” was still open when PaneHarbor quit. Nothing moves until you choose.")
+            Text("“\(sessions.stack.last?.name ?? "")” was still open when DeskOrbit quit. Nothing moves until you choose.")
         }
     }
 
@@ -142,7 +142,7 @@ struct SearchResults: View {
     }
 
     var body: some View {
-        if hits.isEmpty { EmptyState(symbol: "magnifyingglass", title: "No results", message: "Nothing in PaneHarbor matches “\(query)”.").navigationTitle("Search") }
+        if hits.isEmpty { EmptyState(symbol: "magnifyingglass", title: "No results", message: "Nothing in DeskOrbit matches “\(query)”.").navigationTitle("Search") }
         else {
             Page(title: "Search") {
                 Panel { Rows(hits) { hit in Row(symbol: hit.symbol, title: hit.title, detail: hit.detail) { Button(hit.button, action: hit.run) } } }

@@ -23,13 +23,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         item.menu = menu
         item.button?.image = BrandMark.menuBarImage()
-        item.button?.setAccessibilityLabel("PaneHarbor")
+        item.button?.setAccessibilityLabel("DeskOrbit")
         model.power.$owners.map(\.isEmpty).removeDuplicates().sink { [weak self] empty in
             guard let button = self?.item.button else { return }
             // A cup beside the icon shows that the Mac is being kept awake.
             button.image = empty ? BrandMark.menuBarImage() : BrandMark.menuBarImage(awake: true)
-            button.toolTip = empty ? "PaneHarbor" : "PaneHarbor is keeping this Mac awake"
-            button.setAccessibilityLabel(empty ? "PaneHarbor" : "PaneHarbor, keeping this Mac awake")
+            button.toolTip = empty ? "DeskOrbit" : "DeskOrbit is keeping this Mac awake"
+            button.setAccessibilityLabel(empty ? "DeskOrbit" : "DeskOrbit, keeping this Mac awake")
         }.store(in: &cancellables)
     }
 
@@ -124,10 +124,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             submenu(items.isEmpty ? "No Waiting Sessions" : "Waiting Sessions", "hourglass", items)
         }
         menu.addItem(.separator())
-        add("Open PaneHarbor", nil, true, .openMain) { model.openMainWindow() }
+        add("Open DeskOrbit", nil, true, .openMain) { model.openMainWindow() }
         add("Settings…") { model.selection = .settings; model.openMainWindow() }
         menu.addItem(.separator())
-        add("Quit PaneHarbor") { NSApp.terminate(nil) }
+        add("Quit DeskOrbit") { NSApp.terminate(nil) }
     }
 }
 

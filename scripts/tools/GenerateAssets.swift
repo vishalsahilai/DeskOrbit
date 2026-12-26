@@ -53,7 +53,7 @@ enum GenerateAssets {
         for (name, size) in [("banner", CGSize(width: 1600, height: 480)), ("social-preview", CGSize(width: 1280, height: 640))] {
             try write(size, to: "\(art)/\(name).png") { context in
                 context.setFillColor(CGColor(srgbRed: 0.945, green: 0.945, blue: 0.992, alpha: 1)); context.fill(CGRect(origin: .zero, size: size))
-                // Panes settling along a harbor line on the right.
+                // Panes above their orbit line on the right.
                 let base = CGPoint(x: size.width * 0.66, y: size.height * 0.30)
                 for (dx, dy, w, h, alpha) in [(200.0, 90.0, 260.0, 170.0, 0.18), (105.0, 45.0, 260.0, 170.0, 0.4), (0.0, 0.0, 270.0, 178.0, 1.0)] {
                     let rect = CGRect(x: base.x + dx * 0.75, y: base.y + dy, width: w * 0.9, height: h)
@@ -67,15 +67,24 @@ enum GenerateAssets {
                 context.addCurve(to: CGPoint(x: base.x + 384, y: base.y - 44), control1: CGPoint(x: base.x + 110, y: base.y - 104), control2: CGPoint(x: base.x + 274, y: base.y - 104)); context.strokePath()
                 let middle = size.height / 2
                 icon(context, CGRect(x: 70, y: middle - 90, width: 180, height: 180))
-                text("PaneHarbor", CGPoint(x: 275, y: middle - 14), 84, .bold, ink)
+                text("DeskOrbit", CGPoint(x: 275, y: middle - 14), 84, .bold, ink)
                 text("Switch tasks. Keep your place.", CGPoint(x: 280, y: middle - 66), 36, .regular, quiet)
             }
+        }
+        try write(CGSize(width: 640, height: 128), to: "\(art)/download-button.png") { context in
+            context.scaleBy(x: 2, y: 2)
+            context.addPath(CGPath(roundedRect: CGRect(x: 0, y: 0, width: 320, height: 64), cornerWidth: 16, cornerHeight: 16, transform: nil))
+            context.setFillColor(BrandMark.indigo); context.fillPath()
+            context.setStrokeColor(CGColor(gray: 1, alpha: 1)); context.setLineWidth(3.5); context.setLineCap(.round); context.setLineJoin(.round)
+            context.move(to: CGPoint(x: 44, y: 46)); context.addLine(to: CGPoint(x: 44, y: 26)); context.move(to: CGPoint(x: 35, y: 34)); context.addLine(to: CGPoint(x: 44, y: 25)); context.addLine(to: CGPoint(x: 53, y: 34))
+            context.move(to: CGPoint(x: 33, y: 17)); context.addLine(to: CGPoint(x: 55, y: 17)); context.strokePath()
+            text("Download for macOS", CGPoint(x: 74, y: 19), 22, .semibold, .white)
         }
         for scale in [1, 2] {
             try write(CGSize(width: 600 * scale, height: 380 * scale), to: "\(art)/dmg-background\(scale == 2 ? "@2x" : "").png") { context in
                 context.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
                 context.setFillColor(CGColor(srgbRed: 0.965, green: 0.965, blue: 0.992, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: 600, height: 380))
-                text("Drag PaneHarbor to Applications", CGPoint(x: 172, y: 318), 17, .medium, ink)
+                text("Drag DeskOrbit to Applications", CGPoint(x: 172, y: 318), 17, .medium, ink)
                 context.setStrokeColor(BrandMark.indigo); context.setLineWidth(5); context.setLineCap(.round); context.setLineJoin(.round)
                 context.move(to: CGPoint(x: 262, y: 200)); context.addLine(to: CGPoint(x: 338, y: 200)); context.move(to: CGPoint(x: 322, y: 216)); context.addLine(to: CGPoint(x: 338, y: 200)); context.addLine(to: CGPoint(x: 322, y: 184)); context.strokePath()
             }

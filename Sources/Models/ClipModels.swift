@@ -128,7 +128,7 @@ public struct ClipboardRules: Hashable {
         "com.agilebits.onepassword", "de.petermaurer.TransientPasteboardType", "com.typeit4me.clipping",
         "Pasteboard generator type",
     ]
-    public static let ownType = "com.vishalsahilai.paneharbor.own"
+    public static let ownType = "com.vishalsahilai.deskorbit.own"
 
     public func allows(types: Set<String>, frontmostBundleID: String?, secureInput: Bool) -> Bool {
         if secureInput || types.contains(Self.ownType) || !types.isDisjoint(with: Self.blockedTypes) { return false }

@@ -1,13 +1,13 @@
 #!/bin/bash
-# Creates the DMG, ZIP and checksums in dist/ from build/PaneHarbor.app.
+# Creates the DMG, ZIP and checksums in dist/ from build/DeskOrbit.app.
 source "$(dirname "$0")/common.sh"
-APP="$BUILD/$APP_NAME.app"; DIST="$ROOT/dist"; NAME="$APP_NAME-$VERSION-universal"
+APP="$BUILD/$APP_NAME.app"; DIST="$ROOT/dist"; NAME="$APP_NAME"
 [[ -d "$APP" ]] || fail "Run scripts/build.sh first"
 mkdir -p "$DIST"
 remove_generated "${DIST:?}/${NAME:?}.dmg" "${DIST:?}/${NAME:?}.zip" "${DIST:?}/SHA256SUMS.txt"
-notarize() { xcrun notarytool submit "$1" --keychain-profile "$PANEHARBOR_NOTARY_PROFILE" --wait; }
-if [[ -n "${PANEHARBOR_NOTARY_PROFILE:-}" ]]; then
-  [[ "${PANEHARBOR_SIGN_IDENTITY:-}" == "Developer ID Application"* ]] || fail "Notarization needs PANEHARBOR_SIGN_IDENTITY to name a Developer ID Application certificate"
+notarize() { xcrun notarytool submit "$1" --keychain-profile "$DESKORBIT_NOTARY_PROFILE" --wait; }
+if [[ -n "${DESKORBIT_NOTARY_PROFILE:-}" ]]; then
+  [[ "${DESKORBIT_SIGN_IDENTITY:-}" == "Developer ID Application"* ]] || fail "Notarization needs DESKORBIT_SIGN_IDENTITY to name a Developer ID Application certificate"
   ditto -c -k --keepParent "$APP" "$BUILD/notarize.zip"; notarize "$BUILD/notarize.zip"; xcrun stapler staple "$APP"
 fi
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$DIST/$NAME.zip"
@@ -32,8 +32,8 @@ hdiutil detach -quiet "$MOUNT" || { sleep 3; hdiutil detach -quiet -force "$MOUN
 hdiutil convert -quiet "$RW" -format UDZO -imagekey zlib-level=9 -o "$DIST/$NAME.dmg"
 rmdir "$MOUNT" 2>/dev/null || true
 remove_generated "${BUILD:?}/dmg" "${BUILD:?}/${NAME:?}-rw.dmg"
-if [[ -n "${PANEHARBOR_NOTARY_PROFILE:-}" ]]; then
-  codesign --force --timestamp --sign "$PANEHARBOR_SIGN_IDENTITY" "$DIST/$NAME.dmg"; notarize "$DIST/$NAME.dmg"; xcrun stapler staple "$DIST/$NAME.dmg"
+if [[ -n "${DESKORBIT_NOTARY_PROFILE:-}" ]]; then
+  codesign --force --timestamp --sign "$DESKORBIT_SIGN_IDENTITY" "$DIST/$NAME.dmg"; notarize "$DIST/$NAME.dmg"; xcrun stapler staple "$DIST/$NAME.dmg"
 fi
 (cd "$DIST" && shasum -a 256 "$NAME.dmg" "$NAME.zip" > SHA256SUMS.txt)
 ls -lh "$DIST" | awk 'NR>1{print $5, $9}'

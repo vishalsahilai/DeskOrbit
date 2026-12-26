@@ -1,13 +1,13 @@
 import XCTest
 
 /// Drives the real app with an empty, isolated profile.
-final class PaneHarborUITests: XCTestCase {
+final class DeskOrbitUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchEnvironment["PANEHARBOR_DATA_DIR"] = NSTemporaryDirectory() + "paneharbor-ui-\(UUID().uuidString)"
+        app.launchEnvironment["DESKORBIT_DATA_DIR"] = NSTemporaryDirectory() + "deskorbit-ui-\(UUID().uuidString)"
         app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
         app.launch()
     }

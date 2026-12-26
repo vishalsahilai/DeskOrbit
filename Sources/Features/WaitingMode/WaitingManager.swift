@@ -240,7 +240,7 @@ public final class WaitingManager: ObservableObject {
         for session in wanting {
             if Self.allowsAwake(session.options, power.status) {
                 if !power.owners.contains(session.id) {
-                    power.hold(session.id, display: session.options.preventDisplaySleep, reason: "PaneHarbor waiting session")
+                    power.hold(session.id, display: session.options.preventDisplaySleep, reason: "DeskOrbit waiting session")
                 }
             } else {
                 power.release(session.id); paused.insert(session.id)

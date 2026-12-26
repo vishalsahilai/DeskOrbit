@@ -7,7 +7,7 @@ source "$(dirname "$0")/common.sh"
 notes() { awk -v v="## [$VERSION]" 'index($0, v)==1{on=1; next} /^## \[/{on=0} /^\[.*\]: /{on=0} on' "$ROOT/CHANGELOG.md"; }
 check() {
   [[ "$1" == "v$VERSION" ]] || fail "Tag $1 does not match version $VERSION in project.yml"
-  grep -q "MARKETING_VERSION = $VERSION;" "$ROOT/PaneHarbor.xcodeproj/project.pbxproj" || fail "Run xcodegen generate: the Xcode project has another version"
+  grep -q "MARKETING_VERSION = $VERSION;" "$ROOT/DeskOrbit.xcodeproj/project.pbxproj" || fail "Run xcodegen generate: the Xcode project has another version"
   [[ -n "$(notes | tr -d '[:space:]')" ]] || fail "CHANGELOG.md has no notes for $VERSION"
 }
 case "${1:-}" in
@@ -15,7 +15,7 @@ case "${1:-}" in
   --notes)
     [[ "${2:?tag}" == "v$VERSION" ]] || fail "Unexpected tag $2"
     notes
-    [[ -n "${PANEHARBOR_NOTARY_PROFILE:-}" ]] || cat <<'NOTE'
+    [[ -n "${DESKORBIT_NOTARY_PROFILE:-}" ]] || cat <<'NOTE'
 
 ### Opening the app for the first time
 
@@ -31,5 +31,5 @@ cd "$ROOT"
 check "v$VERSION"
 if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null; then fail "v$VERSION already exists on GitHub"; fi
 scripts/test-safety.sh; scripts/test.sh; scripts/build.sh; scripts/package.sh; scripts/verify.sh
-git push origin main; git tag -a "v$VERSION" -m "PaneHarbor $VERSION"; git push origin "v$VERSION"
+git push origin main; git tag -a "v$VERSION" -m "DeskOrbit $VERSION"; git push origin "v$VERSION"
 echo "Pushed v$VERSION. GitHub Actions builds and publishes the release."

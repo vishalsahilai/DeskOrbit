@@ -2,16 +2,16 @@
 
 | Command | Covers |
 | --- | --- |
-| `make test` | 95 unit and logic tests, plus the check that scripts delete only generated files |
+| `make test` | 98 unit and logic tests, plus the check that scripts delete only generated files |
 | `scripts/test.sh --ui` | The same, plus 4 interface tests. Needs Xcode |
 | `scripts/integration.sh` | 21 checks that control real TextEdit windows |
 | `make verify` | Checksums, both architectures, signature, linked libraries, personal paths, and launching the packaged app |
 
-The integration script moves and minimizes windows. It runs in CI, and on your own Mac only if you set `PANEHARBOR_ALLOW_REAL_WINDOWS=1` and allow Accessibility for your terminal.
+The integration script moves and minimizes windows. It runs in CI, and on your own Mac only if you set `DESKORBIT_ALLOW_REAL_WINDOWS=1` and allow Accessibility for your terminal.
 
 Without Xcode, `scripts/test.sh` uses a small stand-in for XCTest in `scripts/xctest-shim`. CI always uses Apple's XCTest.
 
-## What has been checked for 1.0.0
+## What has been checked for 1.0.1
 
 | Area | How | Status |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Without Xcode, `scripts/test.sh` uses a small stand-in for XCTest in `scripts/xc
 | Finding, arranging, minimizing and restoring real windows; undo and redo; linked moving; sessions; parking; pasting; global shortcut; reopening apps | TextEdit on macOS 26 | Automated |
 | Missing Accessibility permission | Unit and interface tests | Automated |
 | Restart, crash recovery, damaged and older data files | Unit tests | Automated |
+| Copying data from PaneHarbor 1.0.0 | Unit tests, and the real 1.0.0 app on macOS 26 | Automated |
 | Process exit, file and download watching, power assertions | Unit tests with real processes, files and IOKit | Automated |
 | Light and dark appearance, minimum window size | Reviewed screenshots | By eye |
 | Every page rendered by the Intel code | Rosetta on macOS 27.3.1 | By script |
@@ -34,4 +35,4 @@ Without Xcode, `scripts/test.sh` uses a small stand-in for XCTest in `scripts/xc
 - Allowing Accessibility through System Settings by hand, opening at login, notifications on screen, parking previews, and a full VoiceOver review.
 - Battery changes on real hardware. The rules are unit tested.
 
-Reports about any of these are welcome in [issues](https://github.com/vishalsahilai/PaneHarbor/issues).
+Reports about any of these are welcome in [issues](https://github.com/vishalsahilai/DeskOrbit/issues).

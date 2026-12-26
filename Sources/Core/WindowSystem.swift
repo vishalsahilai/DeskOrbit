@@ -5,7 +5,7 @@ public enum WindowError: LocalizedError, Equatable {
     case notTrusted, windowGone, notMovable, notResizable, notMinimizable, unsupported(String)
     public var errorDescription: String? {
         switch self {
-        case .notTrusted: return "Allow PaneHarbor in System Settings › Privacy & Security › Accessibility to control windows."
+        case .notTrusted: return "Allow DeskOrbit in System Settings › Privacy & Security › Accessibility to control windows."
         case .windowGone: return "The window is no longer open."
         case .notMovable: return "This window can’t be moved."
         case .notResizable: return "This window can’t be resized."

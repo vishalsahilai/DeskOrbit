@@ -1,12 +1,12 @@
 import AppKit
 import SwiftUI
 
-public struct PaneHarborApp: App {
+public struct DeskOrbitApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     public init() {}
 
     public var body: some Scene {
-        Window("PaneHarbor", id: "main") {
+        Window("DeskOrbit", id: "main") {
             RootView().environmentObject(delegate.model)
         }
         .defaultSize(width: 1050, height: 700)
@@ -16,7 +16,7 @@ public struct PaneHarborApp: App {
             }
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .help) {
-                Button("PaneHarbor Help") { delegate.model.selection = .help; delegate.showMain() }
+                Button("DeskOrbit Help") { delegate.model.selection = .help; delegate.showMain() }
             }
         }
     }
@@ -30,21 +30,25 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenu: StatusMenuController?
     private var panels: PanelController?
 
-    /// `PANEHARBOR_DATA_DIR` runs the app with a separate, isolated profile.
+    /// `DESKORBIT_DATA_DIR` runs the app with a separate, isolated profile.
     private static func makeModel() -> AppModel {
-        var directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PaneHarbor")
+        var directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("DeskOrbit")
         var defaults = UserDefaults.standard
-        if let custom = ProcessInfo.processInfo.environment["PANEHARBOR_DATA_DIR"], !custom.isEmpty {
+        if let custom = ProcessInfo.processInfo.environment["DESKORBIT_DATA_DIR"], !custom.isEmpty {
             directory = URL(fileURLWithPath: custom, isDirectory: true)
             // An absolute path keeps the profile's settings beside its data instead of in ~/Library/Preferences.
             defaults = UserDefaults(suiteName: directory.appendingPathComponent("Preferences").path) ?? .standard
         }
+        let isStandard = defaults === UserDefaults.standard
+        let imported = isStandard ? LegacyImport.run(database: directory.appendingPathComponent(AppModel.databaseName), defaults: defaults) : nil
         do {
-            return try AppModel(dataDirectory: directory, defaults: defaults, dependencies: dependencies())
+            let model = try AppModel(dataDirectory: directory, defaults: defaults, dependencies: dependencies())
+            if let imported { model.show([imported]) }
+            return model
         } catch {
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "PaneHarbor can’t open its data"
+            alert.messageText = "DeskOrbit can’t open its data"
             alert.informativeText = error.localizedDescription + "\n\nYour files were not changed."
             alert.addButton(withTitle: "Quit")
             alert.runModal()

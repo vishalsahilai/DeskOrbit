@@ -1,18 +1,18 @@
-<p align="center"><img src="assets/artwork/logo.png" width="112" alt="PaneHarbor icon"></p>
-<h1 align="center">PaneHarbor</h1>
+<p align="center"><img src="assets/artwork/logo.png" width="112" alt="DeskOrbit icon"></p>
+<h1 align="center">DeskOrbit</h1>
 <p align="center"><b>Switch tasks. Keep your place.</b></p>
 <p align="center">
-  <a href="https://github.com/vishalsahilai/PaneHarbor/releases/latest"><img src="https://img.shields.io/github/v/release/vishalsahilai/PaneHarbor?color=6366F1" alt="Latest release"></a>
-  <a href="https://github.com/vishalsahilai/PaneHarbor/actions/workflows/ci.yml"><img src="https://github.com/vishalsahilai/PaneHarbor/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/vishalsahilai/PaneHarbor?color=6366F1" alt="MIT License"></a>
+  <a href="https://github.com/vishalsahilai/DeskOrbit/releases/latest"><img src="https://img.shields.io/github/v/release/vishalsahilai/DeskOrbit?color=6366F1" alt="Latest release"></a>
+  <a href="https://github.com/vishalsahilai/DeskOrbit/actions/workflows/ci.yml"><img src="https://github.com/vishalsahilai/DeskOrbit/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/vishalsahilai/DeskOrbit?color=6366F1" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-6366F1" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-6366F1" alt="Universal: Apple Silicon and Intel">
 </p>
-<p align="center"><a href="https://github.com/vishalsahilai/PaneHarbor/releases/latest"><b>⬇ Download the latest release</b></a></p>
+<p align="center"><a href="https://github.com/vishalsahilai/DeskOrbit/releases/latest"><b>⬇ Download the latest release</b></a></p>
 
-![PaneHarbor: Switch tasks. Keep your place.](assets/artwork/banner.png)
+![DeskOrbit: Switch tasks. Keep your place.](assets/artwork/banner.png)
 
-PaneHarbor is a free, native Mac app for people who move between projects all day. It remembers which apps, windows, files and notes belong to each task, puts them back when you return, and lets you undo changes to your window layout. It works offline, has no account, and is open source.
+DeskOrbit is a free, native Mac app for people who move between projects all day. It remembers which apps, windows, files and notes belong to each task, puts them back when you return, and lets you undo changes to your window layout. It works offline, has no account, and is open source.
 
 ![Overview page with workspaces, notes and file shelf](assets/screenshots/overview.png)
 
@@ -45,7 +45,7 @@ An interruption gets its own session. Your windows are minimized and come back e
 
 ### Clipboard Bridge
 
-Copy several values, review and reorder them, and paste them one by one or as lines, tab-separated cells or CSV. PaneHarbor checks that the right window is in front before it pastes.
+Copy several values, review and reorder them, and paste them one by one or as lines, tab-separated cells or CSV. DeskOrbit checks that the right window is in front before it pastes.
 
 ![Clipboard queue with values assigned to columns](assets/screenshots/clipboard-bridge.png)
 
@@ -81,7 +81,7 @@ Wait for an app, process, file, download or timer. Keep-awake respects your batt
 
 ### Menu bar
 
-Everything important is also in the menu bar, and PaneHarbor keeps working when its window is closed.
+Everything important is also in the menu bar, and DeskOrbit keeps working when its window is closed.
 
 <p><img src="assets/screenshots/menu-bar.png" width="250" alt="Menu bar menu"> <img src="assets/screenshots/clipboard-queue.png" width="300" alt="Floating clipboard queue"> <img src="assets/screenshots/parking-panel.png" width="250" alt="Parking panel"></p>
 
@@ -100,19 +100,11 @@ Screenshots show the real app with fictional data.
 
 Requires macOS 13 Ventura or later, on Apple Silicon or Intel.
 
-**With [Homebrew](https://brew.sh):**
+1. Download the DMG from the [latest release](https://github.com/vishalsahilai/DeskOrbit/releases/latest).
+2. Open it and drag DeskOrbit to Applications.
+3. Open DeskOrbit from Applications.
 
-```sh
-brew install --cask vishalsahilai/tap/paneharbor
-```
-
-**Or download it:**
-
-1. Download the DMG from the [latest release](https://github.com/vishalsahilai/PaneHarbor/releases/latest).
-2. Open it and drag PaneHarbor to Applications.
-3. Open PaneHarbor from Applications.
-
-Either way, macOS blocks the app the first time. After trying to open it, go to **System Settings › Privacy & Security** and choose **Open Anyway**. A ZIP is also available on the release page.
+macOS blocks the app the first time. After trying to open it, go to **System Settings › Privacy & Security** and choose **Open Anyway**. A ZIP is also available on the release page.
 
 > **Signing status:** the app is signed ad hoc. It is not signed with an Apple Developer ID and not notarized, which is why that approval is needed. Apple explains it in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/mh40616/mac). Checksums are published with each release, and you can [build it yourself](docs/BUILDING.md).
 
@@ -128,7 +120,7 @@ A short setup lets you choose features, allow window control, review shortcuts a
 
 | Action | Keys | Action | Keys |
 | --- | --- | --- | --- |
-| Open PaneHarbor | ⌃⌥O | Park window | ⌃⌥P |
+| Open DeskOrbit | ⌃⌥O | Park window | ⌃⌥P |
 | Workspace 1 to 9 | ⌃⌥1 to 9 | Restore parked windows | ⌃⌥U |
 | Previous workspace | ⌃⌥0 | Undo layout | ⌃⌥Z |
 | Start session | ⌃⌥T | Redo layout | ⌃⌥⇧Z |
@@ -152,7 +144,7 @@ These recipes are included as templates you can edit.
 
 ## Privacy
 
-PaneHarbor has no network code, account, analytics or AI. Data stays in your Library folder. Clipboard history is off by default, skips passwords and other private content, and is encrypted if you choose to keep it. [Privacy details](PRIVACY.md)
+DeskOrbit has no network code, account, analytics or AI. Data stays in your Library folder. Clipboard history is off by default, skips passwords and other private content, and is encrypted if you choose to keep it. [Privacy details](PRIVACY.md)
 
 ## Performance
 
@@ -161,9 +153,9 @@ Measured on an Apple M4 with macOS 27.3.1, with all features on and the window o
 ## Build from source
 
 ```sh
-git clone https://github.com/vishalsahilai/PaneHarbor.git
-cd PaneHarbor
-make build && open build/PaneHarbor.app
+git clone https://github.com/vishalsahilai/DeskOrbit.git
+cd DeskOrbit
+make build && open build/DeskOrbit.app
 ```
 
 Xcode or the Command Line Tools are enough. [Building](docs/BUILDING.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
@@ -172,11 +164,11 @@ Xcode or the Command Line Tools are enough. [Building](docs/BUILDING.md) · [Arc
 
 **Is it really free?** Yes. There is no paid version, trial or limit.
 
-**Does each workspace have a separate clipboard?** Each has its own collection inside PaneHarbor. macOS itself has a single clipboard that every app shares.
+**Does each workspace have a separate clipboard?** Each has its own collection inside DeskOrbit. macOS itself has a single clipboard that every app shares.
 
 **Does it manage Spaces?** No. Apple provides no public way to do so. Windows are restored in the current Space.
 
-**What if PaneHarbor quits while windows are parked?** They are normal minimized windows, so they stay in the Dock.
+**What if DeskOrbit quits while windows are parked?** They are normal minimized windows, so they stay in the Dock.
 
 **Can it keep a MacBook awake with the lid closed?** No. It prevents idle sleep only.
 
@@ -187,18 +179,19 @@ More help: [Troubleshooting](docs/TROUBLESHOOTING.md)
 ## Known limitations
 
 - Windows in full screen or another Space, and some apps with custom windows, cannot be controlled.
-- Some apps limit their window size. PaneHarbor takes the closest size and says so.
+- Some apps limit their window size. DeskOrbit takes the closest size and says so.
 - macOS does not report which app copied something, so the source is judged by the window in front.
+- DeskOrbit was called PaneHarbor in version 1.0.0. [Moving from PaneHarbor](docs/INSTALLATION.md#moving-from-paneharbor)
 - After each update, Accessibility must be allowed again, because the app has no Developer ID.
 - Parking previews need macOS 14. The interface is in English only.
 - See [Testing](docs/TESTING.md) for what has and has not been checked on real hardware.
 
 ## Roadmap
 
-Ideas under consideration, not promises: more languages, layout presets with adjustable proportions, and a notarized build. Suggestions are welcome in [issues](https://github.com/vishalsahilai/PaneHarbor/issues).
+Ideas under consideration, not promises: more languages, layout presets with adjustable proportions, and a notarized build. Suggestions are welcome in [issues](https://github.com/vishalsahilai/DeskOrbit/issues).
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Changes are listed in the [changelog](CHANGELOG.md) and [releases](https://github.com/vishalsahilai/PaneHarbor/releases).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Changes are listed in the [changelog](CHANGELOG.md) and [releases](https://github.com/vishalsahilai/DeskOrbit/releases).
 
 Released under the [MIT License](LICENSE). Made by **Vishal Sahil**: [GitHub](https://github.com/vishalsahilai) · [Website](https://vishalsahilai.vercel.app)

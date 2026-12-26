@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the packages in dist/ (or the folder given as the first argument).
 source "$(dirname "$0")/common.sh"
-DIST="$(cd "${1:-$ROOT/dist}" && pwd)"; NAME="$APP_NAME-$VERSION-universal"
+DIST="$(cd "${1:-$ROOT/dist}" && pwd)"; NAME="$APP_NAME"
 WORK="$BUILD/verify-$$"; MOUNT="$WORK/volume"; mkdir -p "$MOUNT"; pid=""
 cleanup() {
   [[ -z "$pid" ]] || kill "$pid" 2>/dev/null || true
@@ -20,7 +20,7 @@ check() {
   [[ -x "$bin" ]] || fail "No executable in $app"
   [[ "$(lipo -archs "$bin" | tr ' ' '\n' | sort | paste -sd' ' -)" == "arm64 x86_64" ]] || fail "The app is not universal"
   [[ "$(plutil -extract CFBundleShortVersionString raw "$info")" == "$VERSION" ]] || fail "The app version does not match $VERSION"
-  [[ "$(plutil -extract CFBundleIdentifier raw "$info")" == com.vishalsahilai.paneharbor ]] || fail "Unexpected bundle identifier"
+  [[ "$(plutil -extract CFBundleIdentifier raw "$info")" == com.vishalsahilai.deskorbit ]] || fail "Unexpected bundle identifier"
   codesign --verify --strict --deep "$app"
   no_personal_paths "$app"
   # Every linked library must come with macOS.
@@ -36,11 +36,11 @@ echo "Signing: $(codesign -dv --verbose=2 "$WORK/zip/$APP_NAME.app" 2>&1 | grep 
 if xcrun stapler validate -q "$WORK/zip/$APP_NAME.app" >/dev/null 2>&1; then echo "Notarized: yes"; else echo "Notarized: no"; fi
 # Launch the packaged copy with an isolated profile and confirm that it keeps running.
 launch() {
-  PANEHARBOR_DATA_DIR="$WORK/profile" "$@" > "$WORK/launch.log" 2>&1 & pid=$!
-  for _ in $(seq 40); do [[ -f "$WORK/profile/PaneHarbor.sqlite" ]] && break; sleep 0.5; done
+  DESKORBIT_DATA_DIR="$WORK/profile" "$@" > "$WORK/launch.log" 2>&1 & pid=$!
+  for _ in $(seq 40); do [[ -f "$WORK/profile/DeskOrbit.sqlite" ]] && break; sleep 0.5; done
   sleep 3
   kill -0 "$pid" 2>/dev/null || { cat "$WORK/launch.log"; pid=""; fail "The packaged app did not stay open"; }
-  [[ -f "$WORK/profile/PaneHarbor.sqlite" ]] || fail "The packaged app did not create its database"
+  [[ -f "$WORK/profile/DeskOrbit.sqlite" ]] || fail "The packaged app did not create its database"
   kill "$pid"; wait "$pid" 2>/dev/null || true; pid=""
   remove_generated "${WORK:?}/profile"
 }

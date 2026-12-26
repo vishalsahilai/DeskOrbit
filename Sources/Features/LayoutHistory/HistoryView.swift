@@ -21,8 +21,8 @@ struct HistoryView: View {
         Group {
             if history.stack.entries.isEmpty {
                 Page(title: "Layout History") { AccessibilityBanner(permissions: permissions)
-                    EmptyState(symbol: "clock.arrow.circlepath", title: "No layout changes yet", message: "Arrangements made with PaneHarbor appear here and can be undone. You can also track windows you move yourself.") {
-                        Toggle("Track changes made outside PaneHarbor", isOn: $settings.value.historyTracksExternal)
+                    EmptyState(symbol: "clock.arrow.circlepath", title: "No layout changes yet", message: "Arrangements made with DeskOrbit appear here and can be undone. You can also track windows you move yourself.") {
+                        Toggle("Track changes made outside DeskOrbit", isOn: $settings.value.historyTracksExternal)
                     } }
             } else {
                 VStack(spacing: 0) {

@@ -60,6 +60,8 @@ jobs:
           status=0; scripts/integration.sh || status=$?
           if [ "$status" = 2 ]; then echo "::warning::The runner did not allow Accessibility, so real windows were not tested."; exit 0; fi
           exit $status
+      - name: Import data from version 1.0.0
+        run: scripts/test-migration.sh
       - name: Capture the interface with sample data
         if: always()
         run: scripts/screenshots.sh build/screenshots

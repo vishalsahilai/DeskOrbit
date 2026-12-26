@@ -41,6 +41,8 @@ public final class AppModel: ObservableObject {
         }
     }
 
+    static let databaseName = "DeskOrbit.sqlite"
+
     public struct Scratch: Codable { var notes = ""; var shelf: [FileRef] = [] }
 
     public let settings: SettingsStore
@@ -75,7 +77,7 @@ public final class AppModel: ObservableObject {
 
     public init(dataDirectory: URL, defaults: UserDefaults, dependencies d: Dependencies) throws {
         settings = SettingsStore(defaults: defaults)
-        database = try Database(url: dataDirectory.appendingPathComponent("PaneHarbor.sqlite"))
+        database = try Database(url: dataDirectory.appendingPathComponent(Self.databaseName))
         permissions = PermissionService(trusted: { d.system.isTrusted })
         windows = WindowService(system: d.system, displays: d.displays)
         history = HistoryManager(windows: windows, database: database, settings: settings)
@@ -578,7 +580,7 @@ extension AppModel: RecipeHost {
             shelfOverride = action.targetID
             return { [weak self] in self?.shelfOverride = before }
         case .notify:
-            notifier.post(title: "PaneHarbor", body: action.text, sound: false)
+            notifier.post(title: "DeskOrbit", body: action.text, sound: false)
         case .restoreLayout:
             try require(.history)
             guard history.stack.undoEntry != nil else { throw RecipeError("There is no earlier layout.") }

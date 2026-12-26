@@ -1,15 +1,15 @@
-// Runs the real PaneHarbor interface with fictional windows and data, and saves an image of each page.
-// It never reads or controls the real desktop. The output folder comes from PANEHARBOR_SCREENSHOTS.
+// Runs the real DeskOrbit interface with fictional windows and data, and saves an image of each page.
+// It never reads or controls the real desktop. The output folder comes from DESKORBIT_SCREENSHOTS.
 import AppKit
 import SwiftUI
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 @MainActor
 enum Demo {
     static let displays = FakeDisplays([FakeDisplays.main])
     static let system = FakeWindowSystem(screens: displays)
     static let apps = FakeApps(), board = FakePasteboard(), power = FakePower()
-    static let output = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PANEHARBOR_SCREENSHOTS"]!, isDirectory: true)
+    static let output = URL(fileURLWithPath: ProcessInfo.processInfo.environment["DESKORBIT_SCREENSHOTS"]!, isDirectory: true)
 
     static func dependencies() -> AppModel.Dependencies {
         .init(system: system, displays: displays, apps: apps, pasteboard: board, paste: FakePaste(), notifier: FakeNotifier(),
@@ -61,7 +61,7 @@ enum Demo {
 
     /// Runs the system tool, giving up after ten seconds.
     nonisolated static func screenshot(_ number: Int, _ name: String) {
-        let folder = ProcessInfo.processInfo.environment["PANEHARBOR_SCREENSHOTS"]!
+        let folder = ProcessInfo.processInfo.environment["DESKORBIT_SCREENSHOTS"]!
         let tool = Process(); tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); tool.arguments = ["-x", "-o", "-l\(number)", "\(folder)/\(name).png"]
         try? tool.run()
         for _ in 0..<200 where tool.isRunning { usleep(50_000) }
@@ -152,6 +152,6 @@ struct Screenshots {
         DispatchQueue.global().asyncAfter(deadline: .now() + 120) { print("Timed out"); exit(1) }
         AppDelegate.dependencies = { Demo.dependencies() }
         Task { await Demo.run() }
-        PaneHarborApp.main()
+        DeskOrbitApp.main()
     }
 }

@@ -1,9 +1,9 @@
 import CoreGraphics
 import Foundation
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 /// Carbon, which XCTest imports, has an old type with the same name.
-typealias WindowRef = PaneHarborCore.WindowRef
+typealias WindowRef = DeskOrbitCore.WindowRef
 
 /// An in-memory desktop with fictional windows. Shared by the unit tests and the screenshot tool.
 @MainActor
@@ -178,7 +178,7 @@ final class Harness {
     init(displays list: [DisplayInfo] = [FakeDisplays.main], settings: (inout AppSettings) -> Void = { _ in }) throws {
         displays = FakeDisplays(list)
         system = FakeWindowSystem(screens: displays)
-        directory = FileManager.default.temporaryDirectory.appendingPathComponent("paneharbor-tests-\(UUID().uuidString)")
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent("deskorbit-tests-\(UUID().uuidString)")
         defaults = MemoryDefaults()
         var initial = AppSettings()
         initial.onboardingDone = true

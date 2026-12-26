@@ -12,9 +12,9 @@ Windows are recognized by app, document, title, and position together, so rename
 
 ## Temporary Sessions
 
-Start a session when you are interrupted. PaneHarbor remembers the desktop and minimizes the other windows, except those of apps you choose. Sessions can be nested. **Return to Previous** goes back one level and **Return Here** goes back to the start.
+Start a session when you are interrupted. DeskOrbit remembers the desktop and minimizes the other windows, except those of apps you choose. Sessions can be nested. **Return to Previous** goes back one level and **Return Here** goes back to the start.
 
-Returning restores positions, brings back only the windows the session minimized, and leaves new windows open. Each session has its own notes, shelf and clipboard collection, which are removed when it ends. You can save a session as a workspace first. If PaneHarbor quits unexpectedly, it asks what to do next time and moves nothing by itself.
+Returning restores positions, brings back only the windows the session minimized, and leaves new windows open. Each session has its own notes, shelf and clipboard collection, which are removed when it ends. You can save a session as a workspace first. If DeskOrbit quits unexpectedly, it asks what to do next time and moves nothing by itself.
 
 ## Clipboard Bridge
 
@@ -24,7 +24,7 @@ Returning restores positions, brings back only the windows the session minimized
 
 Output can be lines, tab-separated columns or rows, CSV, a custom delimiter, plain text, or formatted text. Add column names to assign values to spreadsheet columns. **Copy Combined** works with any app and is the most reliable way into a spreadsheet.
 
-Before pasting, PaneHarbor confirms that the destination window is in front. If anything is unclear, it copies the content and tells you. It never presses Return and never pastes several lines into a known terminal app.
+Before pasting, DeskOrbit confirms that the destination window is in front. If anything is unclear, it copies the content and tells you. It never presses Return and never pastes several lines into a known terminal app.
 
 **History** is optional and off by default. **Slots** hold nine items until you quit; slots 1 to 5 can have shortcuts.
 
@@ -36,11 +36,11 @@ Group two or more windows from any apps. Activate, minimize or restore them toge
 
 ## Layout History
 
-Every change made by PaneHarbor becomes one entry, however many windows it affects. Undo, redo, or open an entry to compare before and after. You can also record windows you move yourself; one drag becomes one entry. History covers window positions, not document contents.
+Every change made by DeskOrbit becomes one entry, however many windows it affects. Undo, redo, or open an entry to compare before and after. You can also record windows you move yourself; one drag becomes one entry. History covers window positions, not document contents.
 
 ## Window Parking
 
-Parking minimizes a window and lists it in a small panel at any screen edge. Restoring returns it to its position or into a layout. Windows can have a category, a shortcut and an automatic return time. Parked windows are ordinary minimized windows, so they stay reachable in the Dock even if PaneHarbor is not running.
+Parking minimizes a window and lists it in a small panel at any screen edge. Restoring returns it to its position or into a layout. Windows can have a category, a shortcut and an automatic return time. Parked windows are ordinary minimized windows, so they stay reachable in the Dock even if DeskOrbit is not running.
 
 Previews are optional, need macOS 14 and Screen Recording permission, and use one still image taken when you park.
 
@@ -56,4 +56,4 @@ Wait for an app to quit, a process to exit, a file to appear, reach a size or st
 
 Each session can keep the Mac or display awake, park a window and restore it later, switch workspace, and notify you. Keep-awake can pause below a battery level or without power, and every session has a time limit you can change. A cup in the menu bar shows when the Mac is being kept awake.
 
-PaneHarbor reports what it observed, such as "the file did not change for 10 s". That does not prove a task succeeded.
+DeskOrbit reports what it observed, such as "the file did not change for 10 s". That does not prove a task succeeded.

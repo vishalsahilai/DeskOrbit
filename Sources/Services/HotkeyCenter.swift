@@ -13,7 +13,7 @@ public final class CarbonHotkeys: HotkeyRegistering {
     public var onPress: ((UInt32) -> Void)?
     private var refs: [UInt32: EventHotKeyRef] = [:]
     private var handler: EventHandlerRef?
-    private let signature: OSType = 0x50484252
+    private let signature: OSType = 0x444F5242
 
     public init() {}
 
@@ -86,7 +86,7 @@ public final class HotkeyCenter: ObservableObject {
         var map: [ShortcutTarget: KeyCombo] = [:], issues: [ShortcutTarget: String] = [:], used = Set<KeyCombo>()
         let system = systemCombos()
         for (target, combo) in wanted {
-            if used.contains(combo) { issues[target] = "Already used by another PaneHarbor shortcut"; continue }
+            if used.contains(combo) { issues[target] = "Already used by another DeskOrbit shortcut"; continue }
             if system.contains(combo) { issues[target] = "Used by macOS"; continue }
             if !combo.isAcceptable { issues[target] = "Add Control, or Command and Option"; continue }
             used.insert(combo); map[target] = combo
@@ -107,7 +107,7 @@ public final class HotkeyCenter: ObservableObject {
 
     public func conflict(for combo: KeyCombo, excluding target: ShortcutTarget) -> String? {
         if !combo.isAcceptable { return "Add Control, or Command and Option." }
-        if active.contains(where: { $0.value == combo && $0.key != target }) { return "Already used by another PaneHarbor shortcut." }
+        if active.contains(where: { $0.value == combo && $0.key != target }) { return "Already used by another DeskOrbit shortcut." }
         if systemCombos().contains(combo) { return "macOS already uses this shortcut." }
         return nil
     }

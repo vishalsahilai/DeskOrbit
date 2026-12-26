@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 final class GeometryTests: XCTestCase {
     private let main = FakeDisplays.main, external = FakeDisplays.external

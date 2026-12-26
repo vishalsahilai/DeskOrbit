@@ -2,7 +2,7 @@ import Foundation
 
 /// The JSON envelope used for every import and export.
 public struct ConfigurationFile: Codable {
-    public static let formatName = "paneharbor-configuration"
+    public static let formatName = "deskorbit-configuration"
     public static let maximumBytes = 5_000_000
 
     public var format = Self.formatName
@@ -23,13 +23,13 @@ public struct ConfigurationFile: Codable {
     }
 
     public static func decode(_ data: Data) throws -> ConfigurationFile {
-        guard data.count <= maximumBytes else { throw DatabaseError(message: "The file is too large to be a PaneHarbor configuration.") }
+        guard data.count <= maximumBytes else { throw DatabaseError(message: "The file is too large to be a DeskOrbit configuration.") }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let file = try? decoder.decode(ConfigurationFile.self, from: data), file.format == formatName else {
-            throw DatabaseError(message: "This is not a valid PaneHarbor configuration file.")
+        guard let file = try? decoder.decode(ConfigurationFile.self, from: data), [formatName, LegacyImport.configurationFormat].contains(file.format) else {
+            throw DatabaseError(message: "This is not a valid DeskOrbit configuration file.")
         }
-        guard file.version == 1 else { throw DatabaseError(message: "This file was made by a newer version of PaneHarbor.") }
+        guard file.version == 1 else { throw DatabaseError(message: "This file was made by a newer version of DeskOrbit.") }
         return file
     }
 

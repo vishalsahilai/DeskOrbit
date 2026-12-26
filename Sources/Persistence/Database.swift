@@ -39,7 +39,7 @@ public final class Database: @unchecked Sendable {
     /// Set when the previous database could not be read and was replaced.
     public private(set) var recoveryMessage: String?
     private var handle: OpaquePointer?
-    private let queue = DispatchQueue(label: "com.vishalsahilai.paneharbor.database", qos: .utility)
+    private let queue = DispatchQueue(label: "com.vishalsahilai.deskorbit.database", qos: .utility)
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     public convenience init(url: URL) throws { try self.init(url: url, upTo: Self.latestVersion) }
@@ -85,14 +85,14 @@ public final class Database: @unchecked Sendable {
         if fm.fileExists(atPath: backupURL.path) {
             try fm.copyItem(at: backupURL, to: url)
             if (try? openAndCheck()) != nil {
-                recoveryMessage = "The data file was damaged. PaneHarbor restored the last backup and kept the damaged file."
+                recoveryMessage = "The data file was damaged. DeskOrbit restored the last backup and kept the damaged file."
                 return
             }
             sqlite3_close_v2(handle); handle = nil
             try? fm.removeItem(at: url)
         }
         try openAndCheck()
-        recoveryMessage = "The data file was damaged. PaneHarbor started with a new one and kept the damaged file."
+        recoveryMessage = "The data file was damaged. DeskOrbit started with a new one and kept the damaged file."
     }
 
     public var schemaVersion: Int {
@@ -102,7 +102,7 @@ public final class Database: @unchecked Sendable {
     private func migrate(upTo target: Int) throws {
         let current = try rows("PRAGMA user_version", []) { Int(sqlite3_column_int($0, 0)) }.first ?? 0
         guard current <= Self.latestVersion else {
-            throw DatabaseError(message: "This data was created by a newer version of PaneHarbor.")
+            throw DatabaseError(message: "This data was created by a newer version of DeskOrbit.")
         }
         let pending = Self.migrations.filter { $0.version > current && $0.version <= target }
         if current > 0, pending.contains(where: \.destructive) { try writeBackup() }

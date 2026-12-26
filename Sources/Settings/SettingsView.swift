@@ -6,7 +6,7 @@ struct ShortcutsView: View {
     @EnvironmentObject var hotkeys: HotkeyCenter
     @EnvironmentObject var workspaces: WorkspaceManager
     var body: some View {
-        Page(title: "Keyboard Shortcuts", subtitle: "These work in every app. PaneHarbor never replaces Command-Z or other standard shortcuts.") {
+        Page(title: "Keyboard Shortcuts", subtitle: "These work in every app. DeskOrbit never replaces Command-Z or other standard shortcuts.") {
             group("General", nil)
             ForEach(Module.allCases.filter { module in AppCommand.all.contains { $0.module == module } }) { group($0.title, $0) }
             Button("Restore Defaults") { settings.value.shortcuts = [] }.disabled(settings.value.shortcuts.isEmpty)
@@ -49,7 +49,7 @@ struct SettingsView: View {
             }
             Section("General") {
                 Toggle("Open at login", isOn: Binding(get: { launchAtLogin }, set: { on in
-                    do { try LoginItem.set(on) } catch { model.show(["macOS did not allow the change. Move PaneHarbor to the Applications folder, then try again."]) }
+                    do { try LoginItem.set(on) } catch { model.show(["macOS did not allow the change. Move DeskOrbit to the Applications folder, then try again."]) }
                     launchAtLogin = LoginItem.isEnabled
                 }))
                 Toggle("Show in the Dock", isOn: $settings.value.showDockIcon)
@@ -82,7 +82,7 @@ struct SettingsView: View {
                 Button("Clear All Clipboard History") { model.clipboard.clearHistory(all: true); model.show(["Clipboard history cleared."]) }
             }
             Section("Layout history") {
-                Toggle("Track windows moved outside PaneHarbor", isOn: $settings.value.historyTracksExternal)
+                Toggle("Track windows moved outside DeskOrbit", isOn: $settings.value.historyTracksExternal)
                 Stepper("Keep \(settings.value.historyLimit) changes", value: $settings.value.historyLimit, in: 10...1000, step: 10)
                 Stepper("Keep for \(settings.value.historyDays) day\(settings.value.historyDays == 1 ? "" : "s")", value: $settings.value.historyDays, in: 1...90)
                 Button("Clear Layout History") { model.history.clear(); model.show(["Layout history cleared."]) }
@@ -99,15 +99,15 @@ struct SettingsView: View {
                     Button("Clear File Shelf") { model.editShelf { $0 = [] } }
                     Button("Show Data in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.database.url]) }
                 }
-                Button("Reset PaneHarbor…", role: .destructive) { resetting = true }
+                Button("Reset DeskOrbit…", role: .destructive) { resetting = true }
             }
         }
         .formStyle(.grouped).navigationTitle("Settings")
-        .confirmationDialog("Reset PaneHarbor?", isPresented: $resetting) { Button("Delete All PaneHarbor Data", role: .destructive) { model.resetEverything() } }
+        .confirmationDialog("Reset DeskOrbit?", isPresented: $resetting) { Button("Delete All DeskOrbit Data", role: .destructive) { model.resetEverything() } }
             message: { Text("Workspaces, recipes, groups, history, notes and settings are deleted. Your own files are not touched. This can’t be undone.") }
     }
 
-    private func export() { FileDialogs.save(try model.exportSettings(), name: "PaneHarbor Settings.json", type: .json, model: model) }
+    private func export() { FileDialogs.save(try model.exportSettings(), name: "DeskOrbit Settings.json", type: .json, model: model) }
 
     private func permission(_ title: String, _ granted: Bool, _ detail: String, _ action: @escaping () -> Void) -> some View {
         LabeledContent { HStack { Label(granted ? "Allowed" : "Not allowed", systemImage: granted ? "checkmark.circle.fill" : "circle").foregroundStyle(granted ? .green : .secondary); Button(granted ? "Manage…" : "Allow…", action: action) } }
@@ -118,18 +118,18 @@ struct SettingsView: View {
 struct HelpView: View {
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development" }
     private let topics: [(String, String)] = [
-        ("Why does macOS ask for Accessibility?", "It is the only public way for one app to move, resize or minimize another app’s windows. PaneHarbor uses it for that, and to press Command-V when you ask it to paste."),
-        ("Why didn’t a window return to its saved size?", "Some apps limit their window sizes. PaneHarbor accepts the closest size the app allows and tells you."),
-        ("Does each workspace have its own clipboard?", "Each has its own collection inside PaneHarbor. macOS has one clipboard, which every app shares."),
-        ("What happens to parked windows if PaneHarbor quits?", "They are minimized in the Dock, so you can always open them from there."),
-        ("Does PaneHarbor manage macOS Spaces?", "No. Apple provides no public way to do that. Windows are restored on the current Space."),
-        ("Will my Mac stay awake with the lid closed?", "No. PaneHarbor prevents idle sleep only."),
+        ("Why does macOS ask for Accessibility?", "It is the only public way for one app to move, resize or minimize another app’s windows. DeskOrbit uses it for that, and to press Command-V when you ask it to paste."),
+        ("Why didn’t a window return to its saved size?", "Some apps limit their window sizes. DeskOrbit accepts the closest size the app allows and tells you."),
+        ("Does each workspace have its own clipboard?", "Each has its own collection inside DeskOrbit. macOS has one clipboard, which every app shares."),
+        ("What happens to parked windows if DeskOrbit quits?", "They are minimized in the Dock, so you can always open them from there."),
+        ("Does DeskOrbit manage macOS Spaces?", "No. Apple provides no public way to do that. Windows are restored on the current Space."),
+        ("Will my Mac stay awake with the lid closed?", "No. DeskOrbit prevents idle sleep only."),
     ]
     var body: some View {
         Page(title: "Help and About") {
             HStack(spacing: Space.m) {
                 Image(nsImage: BrandMark.appIconImage(size: 72)).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) { Text("PaneHarbor").font(.title.weight(.semibold)); Text("Switch tasks. Keep your place.").foregroundStyle(.secondary); Text("Version \(version)").foregroundStyle(.secondary) }
+                VStack(alignment: .leading, spacing: 2) { Text("DeskOrbit").font(.title.weight(.semibold)); Text("Switch tasks. Keep your place.").foregroundStyle(.secondary); Text("Version \(version)").foregroundStyle(.secondary) }
             }
             Panel(title: "Common questions") {
                 ForEach(topics, id: \.0) { topic in
@@ -138,20 +138,20 @@ struct HelpView: View {
                 }
             }
             Panel(title: "Links") {
-                Row(symbol: "book", title: "Documentation and source code") { Link("GitHub", destination: URL(string: "https://github.com/vishalsahilai/PaneHarbor")!) }
+                Row(symbol: "book", title: "Documentation and source code") { Link("GitHub", destination: URL(string: "https://github.com/vishalsahilai/DeskOrbit")!) }
                 Divider().padding(.leading, 50)
-                Row(symbol: "ladybug", title: "Report a problem") { Link("Issues", destination: URL(string: "https://github.com/vishalsahilai/PaneHarbor/issues")!) }
+                Row(symbol: "ladybug", title: "Report a problem") { Link("Issues", destination: URL(string: "https://github.com/vishalsahilai/DeskOrbit/issues")!) }
                 Divider().padding(.leading, 50)
                 Row(symbol: "person", title: "Made by Vishal Sahil") { Link("Website", destination: URL(string: "https://vishalsahilai.vercel.app")!) }
             }
             HStack {
                 Button("Copy Diagnostics") {
-                    let text = (["PaneHarbor \(version)", ProcessInfo.processInfo.operatingSystemVersionString] + Diagnostics.shared.recent).joined(separator: "\n")
+                    let text = (["DeskOrbit \(version)", ProcessInfo.processInfo.operatingSystemVersionString] + Diagnostics.shared.recent).joined(separator: "\n")
                     NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
                 }
                 Text("Contains technical messages only. Nothing is sent anywhere.").font(.callout).foregroundStyle(.secondary)
             }
-            Text("PaneHarbor is free, open source under the MIT License, and works without an internet connection.").foregroundStyle(.secondary)
+            Text("DeskOrbit is free, open source under the MIT License, and works without an internet connection.").foregroundStyle(.secondary)
         }
     }
 }

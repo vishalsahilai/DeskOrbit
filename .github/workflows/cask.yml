@@ -1,0 +1,49 @@
+name: Homebrew cask
+# Points Casks/deskorbit.rb at the latest stable release. The release workflow calls this after publishing.
+# Commits made with the workflow's own token never start other workflows, so this cannot cause a loop.
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: homebrew-cask
+jobs:
+  update:
+    name: Update and test
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      CASK: vishalsahilai/deskorbit/deskorbit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main}
+      - name: Use this checkout as the tap
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/vishalsahilai"
+          ln -s "$PWD" "$(brew --repository)/Library/Taps/vishalsahilai/homebrew-deskorbit"
+      - name: Install the current cask
+        run: if [ -f Casks/deskorbit.rb ]; then brew install --cask "$CASK"; else echo "No cask yet"; fi
+      - run: scripts/update-cask.sh
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - name: Upgrade from the previous version
+        run: |
+          app=/Applications/DeskOrbit.app
+          [ -d "$app" ] || { echo "Nothing to upgrade"; exit 0; }
+          brew upgrade --cask "$CASK"
+          want="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/deskorbit.rb)"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$want"
+          brew uninstall --cask "$CASK"
+      - run: scripts/test-cask.sh
+      # Reached only when every step above has passed.
+      - name: Publish the cask
+        run: |
+          git add Casks/deskorbit.rb
+          if git diff --cached --quiet; then echo "The cask is already current"; exit 0; fi
+          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/deskorbit.rb)"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Homebrew cask to $version"
+          git pull --rebase origin main; git push origin HEAD:main

@@ -11,7 +11,7 @@ body:
     attributes: {label: Steps to reproduce}
     validations: {required: true}
   - type: input
-    attributes: {label: PaneHarbor version}
+    attributes: {label: DeskOrbit version}
     validations: {required: true}
   - type: input
     attributes: {label: macOS version and Mac model}

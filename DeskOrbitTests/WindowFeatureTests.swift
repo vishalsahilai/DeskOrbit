@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 @MainActor
 final class WindowFeatureTests: XCTestCase {

@@ -1,7 +1,7 @@
 import AppKit
 import CryptoKit
 import XCTest
-@testable import PaneHarborCore
+@testable import DeskOrbitCore
 
 final class ClipFormatterTests: XCTestCase {
     private func items(_ texts: String...) -> [ClipItem] { texts.map { ClipItem(kind: .text, text: $0) } }
@@ -175,7 +175,7 @@ final class ClipboardManagerTests: XCTestCase {
     }
 
     func testRealPasteboardRoundTrip() throws {
-        let board = NSPasteboard(name: NSPasteboard.Name("paneharbor-test-\(UUID().uuidString)"))
+        let board = NSPasteboard(name: NSPasteboard.Name("deskorbit-test-\(UUID().uuidString)"))
         defer { board.releaseGlobally() }
         let service = SystemPasteboard(board)
         service.write([ClipItem(kind: .text, text: "hello")], keepFormatting: false)

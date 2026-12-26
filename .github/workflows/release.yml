@@ -78,8 +78,8 @@ jobs:
           security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db; rm "$RUNNER_TEMP/certificate.p12"
-          xcrun notarytool store-credentials paneharbor --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain"
-          echo "PANEHARBOR_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"; echo "PANEHARBOR_NOTARY_PROFILE=paneharbor" >> "$GITHUB_ENV"
+          xcrun notarytool store-credentials deskorbit --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain"
+          echo "DESKORBIT_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"; echo "DESKORBIT_NOTARY_PROFILE=deskorbit" >> "$GITHUB_ENV"
       - run: scripts/build.sh
       - run: scripts/package.sh
       - run: scripts/verify.sh
@@ -88,13 +88,25 @@ jobs:
         run: |
           set -euo pipefail
           scripts/release.sh --notes "$TAG" > notes.md
-          gh release create "$TAG" --verify-tag --title "PaneHarbor ${TAG#v}" --notes-file notes.md dist/*.dmg dist/*.zip dist/SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --latest --title "DeskOrbit ${TAG#v}" --notes-file notes.md dist/DeskOrbit.dmg dist/DeskOrbit.zip dist/SHA256SUMS.txt
       - name: Verify the published files
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           set -euo pipefail
           mkdir -p build/published
-          for file in "PaneHarbor-${TAG#v}-universal.dmg" "PaneHarbor-${TAG#v}-universal.zip" SHA256SUMS.txt; do
+          for file in DeskOrbit.dmg DeskOrbit.zip SHA256SUMS.txt; do
             curl -fsSL --retry 5 -o "build/published/$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$file"
           done
           scripts/verify.sh build/published
+          # The README button uses this address, so it must serve the same file.
+          for attempt in $(seq 10); do
+            curl -fsSL -o build/latest.dmg "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/DeskOrbit.dmg" && cmp -s build/latest.dmg build/published/DeskOrbit.dmg && { echo "Latest download: OK"; exit 0; }
+            sleep 10
+          done
+          echo "::error::The latest download address does not serve this release"; exit 1
+  cask:
+    name: Update Homebrew cask
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/cask.yml

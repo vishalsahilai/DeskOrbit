@@ -86,7 +86,7 @@ public enum AppCommand: Codable, Hashable {
         switch self {
         case .workspace(let n): return "Switch to workspace \(n)"
         case .previousWorkspace: return "Switch to previous workspace"
-        case .openMain: return "Open PaneHarbor"
+        case .openMain: return "Open DeskOrbit"
         case .startSession: return "Start temporary session"
         case .returnSession: return "Return to previous session"
         case .toggleBridge: return "Pause or resume bridge capture"

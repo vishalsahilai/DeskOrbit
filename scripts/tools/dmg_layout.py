@@ -17,6 +17,6 @@ with DSStore.open(path, "w+") as store:
                           "backgroundColorGreen": 1.0, "backgroundColorBlue": 1.0, "gridOffsetX": 0.0, "gridOffsetY": 0.0, "gridSpacing": 100.0,
                           "arrangeBy": "none", "showIconPreview": True, "showItemInfo": False, "labelOnBottom": True, "textSize": 13.0,
                           "iconSize": 112.0, "scrollPositionX": 0.0, "scrollPositionY": 0.0}
-    store["PaneHarbor.app"]["Iloc"] = (160, 180)
+    store["DeskOrbit.app"]["Iloc"] = (160, 180)
     store["Applications"]["Iloc"] = (440, 180)
 shutil.copyfile(path, output)

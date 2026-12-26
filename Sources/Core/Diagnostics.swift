@@ -4,7 +4,7 @@ import os
 /// Keeps the last few technical events in memory. Callers must never pass titles, paths, URLs or clipboard text.
 public final class Diagnostics: @unchecked Sendable {
     public static let shared = Diagnostics()
-    private let logger = Logger(subsystem: "com.vishalsahilai.paneharbor", category: "app")
+    private let logger = Logger(subsystem: "com.vishalsahilai.deskorbit", category: "app")
     private let lock = NSLock()
     private var entries: [String] = []
 
